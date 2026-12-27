@@ -79,9 +79,17 @@
       // Show category-level interpretation only after at least half the category is answered.
       const score = answered >= 3 ? rawScore : null;
       const band = score === null ? "unknown" : score >= 65 ? "frequent" : score >= 35 ? "mixed" : "less-frequent";
+      const bandLabel = score === null ? "Not enough answers" : score >= 65 ? "Frequent pattern" : score >= 35 ? "Mixed pattern" : "Less frequent pattern";
+      const scoreMeaning = score === null
+        ? "Answer at least 3 questions in this category before interpreting its pattern."
+        : score >= 65
+          ? "You selected often or sometimes for many of the behaviours in this category."
+          : score >= 35
+            ? "Your answers are mixed: some behaviours appear, while others are less consistent."
+            : "You reported these behaviours less often. This is only meaningful if there were genuine opportunities for them to happen.";
       const guidance = score === null ? "At least 3 of the 6 questions are needed for a useful category-level reading. Missing opportunity is not a negative signal." :
         categoryGuidance[gi][score >= 65 ? "high" : score >= 35 ? "mid" : "low"];
-      return { name: g[0], weight: g[1], score, rawScore, answered, skipped, items, band, guidance, focus: categoryGuidance[gi].focus };
+      return { name: g[0], weight: g[1], score, rawScore, answered, skipped, items, band, bandLabel, scoreMeaning, guidance, focus: categoryGuidance[gi].focus };
     });
 
     const answered = categories.reduce((n, c) => n + c.answered, 0);
@@ -161,7 +169,12 @@
       invitation = "If most of your connection is online, try moving gently into real life: “We should continue this conversation over coffee sometime.”";
 
     const interpretationRules = [
-      "A high category score means the behaviours were reported more often; it does not mean the person is romantically interested.",
+      "Category percentages describe how often you reported the listed behaviours, not the likelihood that someone likes you.",
+      "Descriptive bands: 65–100% = frequent pattern; 35–64% = mixed pattern; 0–34% = less frequent pattern. These are simple product guideposts, not scientifically validated cut-offs.",
+      "Each category needs at least 3 of its 6 questions answered before its category score is displayed.",
+      "The overall indicator is a weighted average: social media ×0.5, messaging ×1.0, conversation chemistry ×1.25, in-person behaviour ×1.5, and effort & mutual interest ×2.0.",
+      "The overall indicator is shown only with at least 20 scored answers and at least 3 answers in each of the four core categories: messaging, chemistry, in-person and effort.",
+      "Not-sure and skipped answers are excluded. Missing opportunity is unknown, not negative evidence.",
       "A low score is only meaningful when there were genuine opportunities for the behaviour to happen.",
       "One memorable message, reaction or awkward moment should not outweigh a repeated pattern.",
       "Friendliness, personality, culture, shyness and circumstances can explain behaviour that looks like a signal."
