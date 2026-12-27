@@ -227,10 +227,9 @@
       "Friendliness, personality, culture, shyness and circumstances can explain behaviour that looks like a signal."
     ];
 
-    const answerInsights = [
-      ...topEncouraging.slice(0, 3).map(x => ({ type: "encouraging", ...x })),
-      ...keyGaps.slice(0, 2).map(x => ({ type: "caution", ...x }))
-    ];
+    // Keep the encouraging highlights separate from the caution list in the UI.
+    // This avoids showing the same low-frequency answer twice in two report sections.
+    const answerInsights = topEncouraging.slice(0, 3).map(x => ({ type: "encouraging", ...x }));
 
     return {
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
