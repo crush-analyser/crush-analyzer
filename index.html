@@ -6,6 +6,29 @@
 <title>Crush Analyzer — Read the signals, not minds</title>
 <style>
 :root{--navy:#101a35;--ink:#202943;--muted:#68738a;--line:#e7eaf1;--accent:#6c63ff;--bg:#f5f6fb}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.hero{background:var(--navy);color:white;padding:58px 22px 64px}.wrap{max-width:850px;margin:auto}.brand{font-weight:800;letter-spacing:-.04em;font-size:22px}.hero h1{font-size:clamp(38px,7vw,62px);line-height:1.02;letter-spacing:-.055em;margin:54px 0 16px}.hero p{color:#d5d9e8;max-width:570px;font-size:18px}.btn{border:0;border-radius:12px;padding:14px 20px;font-weight:750;font-size:15px;cursor:pointer;background:var(--accent);color:white}.btn:focus-visible,.answer:focus-within{outline:3px solid #9b96ff;outline-offset:3px}.btn:disabled{opacity:.5;cursor:not-allowed}.hero .btn{margin-top:16px;background:white;color:var(--navy)}main{max-width:850px;margin:32px auto;padding:0 18px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;margin:18px 0;box-shadow:0 8px 28px #1b27500a}.muted{color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:800;color:var(--accent)}h2{letter-spacing:-.03em;line-height:1.15}.answers{display:grid;gap:10px;margin:22px 0}.answer{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.answer:has(input:checked){border-color:var(--accent);background:#f5f4ff}.answer input{accent-color:var(--accent)}.progress{height:7px;background:#edf0f6;border-radius:8px;overflow:hidden;margin:16px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}.actions{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}.btn.secondary{background:#eef0f7;color:var(--ink)}.hidden{display:none}.score{font-size:54px;font-weight:850;letter-spacing:-.06em}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#f0efff;color:#554bd4;font-size:12px;font-weight:800}.bar{height:9px;background:#edf0f6;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent)}footer{text-align:center;color:var(--muted);padding:35px 16px;font-size:13px}@media(max-width:560px){.hero{padding-top:34px}.hero h1{margin-top:42px}.card{padding:20px}}
+
+/* Premium report presentation */
+#premiumReport{padding:clamp(20px,4vw,34px)}
+#premiumTitle{font-size:clamp(27px,5vw,38px);margin:12px 0 10px}
+#premiumIntro{font-size:16px;max-width:700px;margin-bottom:26px}
+#premiumContent{display:grid;gap:16px}
+.premium-section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,26px);margin:0;min-width:0}
+.premium-section h3{font-size:19px;letter-spacing:-.025em;margin:0 0 14px}
+.premium-section p:last-child{margin-bottom:0}
+.premium-snapshot{background:#f8f8ff;border-color:#dedcff}
+.premium-snapshot .score{font-size:clamp(42px,8vw,58px);line-height:1.05;margin:4px 0 8px;color:var(--navy)}
+.premium-story{border-left:4px solid var(--accent);background:#fbfaff}
+.premium-story h3{font-size:22px}
+.premium-category{padding:16px 0;border-top:1px solid var(--line)}
+.premium-category:first-child{border-top:0;padding-top:0}
+.premium-category p{margin:8px 0}
+.premium-category .bar{margin:10px 0 14px;height:10px}
+.premium-section ul,.premium-section ol{padding-left:22px}
+.premium-section li{padding-left:3px;margin:0 0 16px}
+.premium-section li:last-child{margin-bottom:0}
+.premium-section blockquote{margin:12px 0;padding:14px 16px;border-left:3px solid var(--accent);background:#f6f5ff;border-radius:0 10px 10px 0}
+#premiumReport>.actions{margin-top:22px}
+@media(max-width:560px){#premiumReport{padding:17px}.premium-section{padding:17px}.premium-section h3{font-size:18px}#premiumReport>.actions .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -61,17 +84,17 @@ function renderPremium(){
  const report=window.CrushPremium.buildPremiumReport(groups,questions,choices,answers);
  $("premiumTitle").textContent=report.outlookTitle;
  $("premiumIntro").textContent=report.outlook;
- const section=(title,body)=>'<div class="card"><h3>'+escapePremiumText(title)+'</h3>'+body+'</div>';
+ const section=(title,body,kind="")=>'<section class="premium-section '+kind+'"><h3>'+escapePremiumText(title)+'</h3>'+body+'</section>';
  const list=(arr,empty,renderItem)=>arr.length?'<ul>'+arr.map(renderItem).join("")+'</ul>':'<p class="muted">'+escapePremiumText(empty)+'</p>';
  let blocks="";
  const scoreLabel=report.overall===null?"Not enough evidence":report.overall+"/100";
  const coverage=report.answered+" of 30 behaviour questions included";
  const best=report.strongestCategory?report.strongestCategory.name:"Not established";
  const weakest=report.weakestCategory?report.weakestCategory.name:"Not established";
- blocks+=section("Your snapshot",'<p class="score">'+scoreLabel+'</p><p class="muted">'+escapePremiumText(coverage)+' · '+(report.adequate?'Enough coverage for an overall indicator':'Limited coverage — overall indicator withheld')+'</p><p><b>Strongest observed area (3+ answers):</b> '+escapePremiumText(best)+'</p><p><b>Area to explore (3+ answers):</b> '+escapePremiumText(weakest)+'</p><p class="muted">This is a summary of reported behaviour, not a chance or probability of attraction.</p>');
- blocks+=section(report.story.title,'<p>'+escapePremiumText(report.story.opening)+'</p><p>'+escapePremiumText(report.story.interpretation)+'</p><p><b>What stands out in your answers</b></p><p>'+escapePremiumText(report.story.evidence)+'</p><p><b>What to keep in perspective</b></p><p class="muted">'+escapePremiumText(report.story.caution)+'</p>');
+ blocks+=section("Your snapshot",'<p class="score">'+scoreLabel+'</p><p class="muted">'+escapePremiumText(coverage)+' · '+(report.adequate?'Enough coverage for an overall indicator':'Limited coverage — overall indicator withheld')+'</p><p><b>Strongest observed area (3+ answers):</b> '+escapePremiumText(best)+'</p><p><b>Area to explore (3+ answers):</b> '+escapePremiumText(weakest)+'</p><p class="muted">This is a summary of reported behaviour, not a chance or probability of attraction.</p>','premium-snapshot');
+ blocks+=section(report.story.title,'<p>'+escapePremiumText(report.story.opening)+'</p><p>'+escapePremiumText(report.story.interpretation)+'</p><p><b>What stands out in your answers</b></p><p>'+escapePremiumText(report.story.evidence)+'</p><p><b>What to keep in perspective</b></p><p class="muted">'+escapePremiumText(report.story.caution)+'</p>','premium-story');
  blocks+=section("Evidence coverage",'<p>'+escapePremiumText(coverage)+'.</p><ul>'+report.coreCoverage.map(x=>'<li>'+escapePremiumText(x.name)+': '+x.answered+' answered (at least '+x.required+' needed)</li>').join("")+'</ul><p class="muted">“Not enough opportunity / not sure” answers are excluded. Missing information is not treated as a negative signal.</p>');
- blocks+=section("Category deep dive",report.categories.map(c=>'<div style="margin:18px 0"><p><b>'+escapePremiumText(c.name)+'</b> · '+(c.score===null?'Not enough answers':c.score+'% reported frequency')+' <span class="pill">'+escapePremiumText(c.bandLabel)+'</span> <span class="muted">('+c.answered+' of 6 answered · weight ×'+c.weight+')</span></p><div class="bar"><span style="width:'+(c.score||0)+'%"></span></div><p><b>What this score means:</b> '+escapePremiumText(c.scoreMeaning)+'</p><p>'+escapePremiumText(c.guidance)+'</p><p class="muted"><b>What to look for:</b> '+escapePremiumText(c.focus)+'</p></div>').join(""));
+ blocks+=section("Category deep dive",report.categories.map(c=>'<div class="premium-category"><p><b>'+escapePremiumText(c.name)+'</b> · '+(c.score===null?'Not enough answers':c.score+'% reported frequency')+' <span class="pill">'+escapePremiumText(c.bandLabel)+'</span> <span class="muted">('+c.answered+' of 6 answered · weight ×'+c.weight+')</span></p><div class="bar"><span style="width:'+(c.score||0)+'%"></span></div><p><b>What this score means:</b> '+escapePremiumText(c.scoreMeaning)+'</p><p>'+escapePremiumText(c.guidance)+'</p><p class="muted"><b>What to look for:</b> '+escapePremiumText(c.focus)+'</p></div>').join(""));
  blocks+=section("A closer look at your answers",list(report.answerInsights,"There are not enough answered observations to highlight individual patterns. This does not mean there is no interest.",x=>'<li><b>'+escapePremiumText(x.evidenceLabel)+' · '+escapePremiumText(x.category)+'</b><p>'+escapePremiumText(x.question)+'</p><p class="muted">Your answer: '+escapePremiumText(x.answer)+'. '+escapePremiumText(x.answerRead)+'</p><p>'+escapePremiumText(x.evidenceContext)+'</p><p>'+escapePremiumText(x.whyItMatters)+'</p><p class="muted"><b>A useful next step:</b> '+escapePremiumText(x.action)+'</p></li>'));
  blocks+=section("Areas to watch",list(report.keyGaps,"No clear low-frequency pattern stood out in the answered questions.",x=>'<li><b>'+escapePremiumText(x.category)+'</b><p>'+escapePremiumText(x.question)+'</p><p class="muted">Your answer: '+escapePremiumText(x.answer)+'. '+escapePremiumText(x.context)+'</p><p>'+escapePremiumText(x.alternativeExplanation)+'</p><p class="muted"><b>A constructive next step:</b> '+escapePremiumText(x.action)+'</p></li>'));
  blocks+=section("Across different settings",'<p><b>'+escapePremiumText(report.crossContextTitle)+'</b></p><p>'+escapePremiumText(report.crossContextDetail)+'</p>');
