@@ -290,8 +290,10 @@ test("frequency labels do not imply that sometimes means often", () => {
   const report = build(answersByCategory([1, 1, 1, 1, 1]));
   assert.equal(report.categories[1].score, 67);
   assert.equal(report.categories[1].bandLabel, "More frequently reported");
-  assert.match(report.categories[1].scoreMeaning, /often or sometimes/i);
-  assert.match(report.interpretationRules.join(" "), /behaviours reported more frequently/i);
+  assert.match(report.categories[1].scoreMeaning, /scaled average of your answers/i);
+  assert.match(report.categories[1].scoreMeaning, /not a literal percentage/i);
+  assert.match(report.interpretationRules.join(" "), /0–100 frequency index/i);
+  assert.match(report.interpretationRules.join(" "), /not literal percentages/i);
 });
 
 test("Premium report invariants hold across a broad set of answer combinations", () => {
