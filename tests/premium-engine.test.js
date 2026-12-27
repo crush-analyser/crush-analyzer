@@ -324,3 +324,9 @@ test("Premium report invariants hold across a broad set of answer combinations",
     assert.match(report.disclaimer, /cannot read minds/i);
   }
 });
+
+test("Premium interpretation explains that category scores are frequency indices", () => {
+  const report = build(complete(1));
+  assert.match(report.interpretationRules.join(" "), /0–100 frequency indices/);
+  assert.doesNotMatch(report.interpretationRules[0], /Category percentages/);
+});
