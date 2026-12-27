@@ -203,3 +203,23 @@ test("Premium highlights prioritize reciprocal and in-person behaviour over pass
   );
   assert.ok(report.answerInsights.every(item => /do not prove romantic intent/i.test(item.evidenceContext)));
 });
+
+
+test("Premium narrative synthesizes the strongest answers and the main tension", () => {
+  const report = build(answersByCategory([0, 0, 2, 3, 3]));
+  assert.match(report.story.title, /online attention is not yet matched/i);
+  assert.match(report.story.evidence, /reciprocal effort|making time|follow-through/i);
+  assert.match(report.story.caution, /point to keep in perspective/i);
+  assert.match(report.story.interpretation, /too early to treat likes/i);
+});
+
+test("Premium narrative withholds a firm story when coverage is incomplete", () => {
+  const answers = Array(30).fill(4);
+  [1, 2, 3, 4].forEach(gi => {
+    for (let i = gi * 6; i < gi * 6 + 3; i++) answers[i] = 0;
+  });
+  const report = build(answers);
+  assert.equal(report.adequate, false);
+  assert.match(report.story.title, /picture is still incomplete/i);
+  assert.match(report.story.opening, /not enough coverage/i);
+});
