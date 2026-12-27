@@ -1,0 +1,97 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+global.window = {};
+require("../premium-engine.js");
+
+const groups = [
+  ["Social media behaviour", 0.5],
+  ["Messaging & Snapchat", 1],
+  ["Conversation chemistry", 1.25],
+  ["In-person behaviour", 1.5],
+  ["Effort & mutual interest", 2]
+];
+const questions = groups.flatMap((g, gi) =>
+  Array.from({ length: 6 }, (_, i) => ({ gi, i, q: g[0] + " question " + (i + 1) }))
+);
+const choices = [
+  ["Often / consistently", 3],
+  ["Sometimes", 2],
+  ["Rarely", 1],
+  ["Never, despite opportunities", 0],
+  ["Not enough opportunity / not sure", null],
+  ["Skipped", null]
+];
+const build = answers =>
+  window.CrushPremium.buildPremiumReport(groups, questions, choices, answers);
+const answersByCategory = values => values.flatMap(value => Array(6).fill(value));
+const complete = value => answersByCategory([value, value, value, value, value]);
+
+test("all consistently positive answers produce complete, encouraging evidence", () => {
+  const report = build(complete(0));
+  assert.equal(report.adequate, true);
+  assert.equal(report.answered, 30);
+  assert.equal(report.overall, 100);
+  assert.equal(report.outlookTitle, "Several encouraging patterns");
+  assert.match(report.crossContextTitle, /across several settings/i);
+});
+
+test("low effort is called out without claiming to know someone's feelings", () => {
+  const report = build(answersByCategory([2, 2, 2, 2, 3]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Reciprocity deserves attention");
+  assert.match(report.outlook, /carry the connection alone/i);
+  assert.match(report.disclaimer, /cannot read minds/i);
+});
+
+test("high online activity and low in-person activity are not conflated", () => {
+  const report = build(answersByCategory([0, 0, 2, 3, 3]));
+  assert.ok(report.patterns.some(p => /online attention is ahead/i.test(p.title)));
+  assert.match(report.avoidOverreading, /friendly, habitual or casual/i);
+});
+
+test("chemistry without effort is identified as a mixed signal", () => {
+  const report = build(answersByCategory([2, 2, 0, 2, 3]));
+  assert.ok(report.patterns.some(p => /good conversation, less evidence of follow-through/i.test(p.title)));
+});
+
+test("effort without chemistry is not labelled romantic interest", () => {
+  const report = build(answersByCategory([2, 2, 3, 2, 0]));
+  assert.ok(report.patterns.some(p => /effort is present, but chemistry is less clear/i.test(p.title)));
+  assert.match(report.disclaimer, /cannot read minds/i);
+});
+
+test("not-sure and skipped answers are excluded from coverage and scoring", () => {
+  const answers = complete(0);
+  answers[0] = 4;
+  answers[1] = 5;
+  const report = build(answers);
+  assert.equal(report.answered, 28);
+  assert.equal(report.categories[0].answered, 4);
+  assert.equal(report.categories[0].skipped, 2);
+  assert.equal(report.overall, 100);
+});
+
+test("insufficient coverage withholds overall score and avoids negative inference", () => {
+  const answers = Array(30).fill(4);
+  [1, 2, 3, 4].forEach(gi => {
+    for (let i = gi * 6; i < gi * 6 + 3; i++) answers[i] = 0;
+  });
+  const report = build(answers);
+  assert.equal(report.answered, 12);
+  assert.equal(report.adequate, false);
+  assert.equal(report.overall, null);
+  assert.equal(report.outlookTitle, "More information needed");
+  assert.match(report.outlook, /Missing opportunity is not negative evidence/i);
+});
+
+test("a category with fewer than three scored answers has no category interpretation", () => {
+  const answers = complete(2);
+  answers[0] = 4;
+  answers[1] = 4;
+  answers[2] = 4;
+  const report = build(answers);
+  assert.equal(report.categories[0].score, null);
+  assert.equal(report.categories[0].band, "unknown");
+  assert.match(report.categories[0].guidance, /at least 3/i);
+});
