@@ -59,3 +59,12 @@ test("copy buttons support a fallback when the Clipboard API is unavailable", ()
   assert.match(html, /copyForButton\(\$\("copy"\),window\.summary\)/);
   assert.match(html, /copyForButton\(\$\("premiumCopy"\),window\.premiumSummary\)/);
 });
+
+
+test("developer contact is available from the footer and Premium report", () => {
+  const contactLinks = [...html.matchAll(/href="mailto:anderorrabesh@gmail\.com\?subject=[^"]+"/g)];
+  assert.equal(contactLinks.length, 2);
+  assert.match(html, /Contact the developer/);
+  assert.match(html, /Premium%20Report%20Feedback/);
+  assert.match(html, /Crush%20Analyzer%20%E2%80%93%20Feedback/);
+});
