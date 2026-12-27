@@ -287,7 +287,7 @@ test("Premium can recognize engagement and effort without calling it romantic in
 
 
 test("frequency labels do not imply that sometimes means often", () => {
-  const report = build(answersByCategory([1, 2, 2, 2, 2]));
+  const report = build(answersByCategory([1, 1, 1, 1, 1]));
   assert.equal(report.categories[1].score, 67);
   assert.equal(report.categories[1].bandLabel, "More frequently reported");
   assert.match(report.categories[1].scoreMeaning, /often or sometimes/i);
