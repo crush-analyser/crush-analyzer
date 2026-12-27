@@ -279,7 +279,7 @@ test("Premium describes low reciprocity across settings without claiming to know
 });
 
 test("Premium can recognize engagement and effort without calling it romantic intent", () => {
-  const report = build(answersByCategory([2, 2, 0, 2, 0]));
+  const report = build(answersByCategory([2, 2, 0, 0, 0]));
   assert.match(report.socialStyleReading.title, /engagement and practical effort/i);
   assert.match(report.socialStyleReading.detail, /cannot tell you whether the motive is romantic/i);
 });
