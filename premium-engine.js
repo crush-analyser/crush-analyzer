@@ -40,6 +40,23 @@
     }
   ];
 
+
+  function explainAnswer(categoryIndex, item) {
+    const explanations = [
+      ["Online interaction can show that they notice you or enjoy keeping a light connection. It matters more when it is personal and leads to direct conversation.", "People use social platforms very differently. Low activity may reflect their habits, while occasional reactions can be friendly rather than romantic.", "Notice whether online interaction turns into a genuine exchange; views, likes and streaks are not proof by themselves."],
+      ["Initiating, asking follow-up questions and returning to a conversation takes active effort. A repeated pattern matters more than reply speed.", "A quieter messaging pattern may reflect communication style, busyness or uncertainty. If you always restart conversations, make room for them to reach out.", "Try not to carry every conversation. Leave a natural opening for them to initiate."],
+      ["Curiosity, remembered details and shared humour can show that someone is engaged with you as an individual. Friendship can include these too.", "Conversation can feel uneven when people are shy, distracted or still getting comfortable. A quiet moment is not a verdict.", "Choose a topic you both enjoy and notice whether curiosity and personal sharing move in both directions."],
+      ["Choosing to approach you, spend time near you or create one-on-one moments involves more than passive online attention. Repeated behaviour is the useful part.", "Body language and group behaviour are easy to misinterpret. Shyness, culture and the setting can affect how someone acts.", "Look for comfortable, repeated opportunities to talk rather than relying on eye contact or one interaction."],
+      ["Making time, helping plans happen and following through are practical signs of reciprocity. Consistent actions tell you more than vague hints.", "A low answer can mean the connection is not being matched with equal effort. Circumstances matter, but you should not have to do all the work indefinitely.", "Offer one clear, reasonable opportunity if you want to, then give them room to respond and contribute."]
+    ];
+    const x = explanations[categoryIndex] || explanations[0];
+    const answerRead = item.value === 3 ? "You reported this happening often or consistently." :
+      item.value === 2 ? "You reported this happening sometimes; treat it as a developing pattern." :
+      item.value === 1 ? "You reported this happening rarely, even if there have been chances." :
+      "You reported that this has not happened despite opportunities.";
+    return { answerRead, whyItMatters: x[0], context: x[1], action: x[2] };
+  }
+
   function buildPremiumReport(groups, questions, choices, answers) {
     const categories = groups.map((g, gi) => {
       let sum = 0, answered = 0, skipped = 0;
@@ -70,7 +87,8 @@
     const adequate = answered >= 20 && coreCoverage.every(c => c.answered >= c.required);
     const allWeight = categories.reduce((n, c) => n + (c.score === null ? 0 : c.weight), 0);
     const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.score === null ? 0 : c.score * c.weight), 0) / allWeight) : null;
-    const ranked = categories.filter(c => c.score !== null).slice().sort((a, b) => b.score - a.score);
+    // Compare categories only when at least half their questions were answered.
+    const ranked = categories.filter(c => c.score !== null && c.answered >= 3).slice().sort((a, b) => b.score - a.score);
     const strongestCategory = ranked[0] || null;
     const weakestCategory = ranked[ranked.length - 1] || null;
 
@@ -80,10 +98,12 @@
       const importance = gi >= 3 ? "More meaningful behaviour" : gi === 2 ? "Connection signal" : gi === 1 ? "Conversation signal" : "Light digital signal";
       if (item.value >= 2) encouraging.push({
         category: c.name, question: item.question, answer: item.answer, value: item.value,
-        importance, strength: gi >= 3 ? 3 : gi === 2 ? 2 : 1
+        importance, strength: gi >= 3 ? 3 : gi === 2 ? 2 : 1,
+        ...explainAnswer(gi, item)
       });
       if (item.value <= 1) gaps.push({
         category: c.name, question: item.question, answer: item.answer, value: item.value,
+        ...explainAnswer(gi, item),
         context: item.value === 0 ? "You selected never despite opportunities." : "You selected rarely; consider how often a genuine opportunity has existed."
       });
     }));
@@ -145,10 +165,15 @@
       "Friendliness, personality, culture, shyness and circumstances can explain behaviour that looks like a signal."
     ];
 
+    const answerInsights = [
+      ...topEncouraging.slice(0, 3).map(x => ({ type: "encouraging", ...x })),
+      ...keyGaps.slice(0, 2).map(x => ({ type: "caution", ...x }))
+    ];
+
     return {
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
       outlookTitle, outlook, categories, strongestCategory, weakestCategory,
-      topEncouraging, keyGaps, patterns, nextSteps, invitation, interpretationRules,
+      topEncouraging, keyGaps, answerInsights, patterns, nextSteps, invitation, interpretationRules,
       disclaimer: "This report organizes your self-reported observations. It cannot read minds, establish romantic intent or calculate the probability that someone likes you. It is a reflection tool, not a validated psychological test."
     };
   }
