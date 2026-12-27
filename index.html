@@ -47,6 +47,7 @@ function premiumReportText(report){
  "","AREAS TO WATCH",...(report.keyGaps.length?report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+") — "+x.context+" "+x.alternativeExplanation+" Suggested approach: "+x.action):["No clear low-frequency pattern stood out."]),
  "","MIXED-SIGNAL ANALYSIS",...(report.patterns.length?report.patterns.map(x=>"- "+x.title+": "+x.detail):["No major mismatch between categories stood out."]),
  "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),
+ "","HOW TO READ THEIR RESPONSE",...report.responseGuide.flatMap(x=>[x.situation,x.meaning,"A grounded response: "+x.response]),
  "","WHAT WOULD CLARIFY THIS",report.clarifyingFocus,
  "","WHAT NOT TO OVERINTERPRET",report.avoidOverreading,
  "","SUGGESTED INVITATION",report.invitation,"",report.disclaimer];
@@ -75,6 +76,7 @@ function renderPremium(){
  blocks+=section("Across different settings",'<p><b>'+escapePremiumText(report.crossContextTitle)+'</b></p><p>'+escapePremiumText(report.crossContextDetail)+'</p>');
  blocks+=section("Mixed-signal analysis",list(report.patterns,"No major mismatch between categories stood out. That does not remove all uncertainty.",x=>'<li><b>'+escapePremiumText(x.title)+'</b><p>'+escapePremiumText(x.detail)+'</p></li>'));
  blocks+=section("A practical next step",'<ol>'+report.nextSteps.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ol><p><b>What would clarify this most</b></p><p>'+escapePremiumText(report.clarifyingFocus)+'</p><p><b>What not to overinterpret</b></p><p class="muted">'+escapePremiumText(report.avoidOverreading)+'</p><p><b>A low-pressure way to say it</b></p><blockquote>'+escapePremiumText(report.invitation)+'</blockquote><p class="muted">Only use an invitation if it feels appropriate and safe in your situation. A no, no response, or lack of follow-through should be respected without repeated pressure.</p>');
+ blocks+=section("How to read their response",'<ul>'+report.responseGuide.map(x=>'<li><b>'+escapePremiumText(x.situation)+'</b><p>'+escapePremiumText(x.meaning)+'</p><p class="muted"><b>A grounded response:</b> '+escapePremiumText(x.response)+'</p></li>').join("")+'</ul><p class="muted">A single response is not a personality test. Look for respectful, consistent behaviour and accept a no or lack of follow-through.</p>');
  blocks+=section("How to interpret this report",'<ul>'+report.interpretationRules.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ul><p class="muted">'+escapePremiumText(report.disclaimer)+'</p>');
  $("premiumContent").innerHTML=blocks;
  window.premiumSummary=premiumReportText(report);
