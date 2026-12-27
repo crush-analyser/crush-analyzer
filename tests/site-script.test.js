@@ -73,3 +73,12 @@ test("Premium category summaries label scores as indices, not percentages", () =
   assert.match(html, /c\.score===null\?"Not enough answers":c\.score\+"\/100 frequency index/);
   assert.doesNotMatch(html, /c\.score\+"% reported frequency/);
 });
+
+
+test("mobile layout gives assessment and report actions clear tap targets", () => {
+  assert.match(html, /#quiz \.actions\{display:grid;grid-template-columns:1fr 1fr\}/);
+  assert.match(html, /#quiz #skip\{grid-column:1\/-1;width:100%\}/);
+  assert.match(html, /#results \.actions,#premiumReport>\.actions\{display:grid;grid-template-columns:1fr\}/);
+  assert.match(html, /\.premium-nav\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+  assert.match(html, /\.hero \.btn\{width:100%;min-height:48px\}/);
+});
