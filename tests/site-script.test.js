@@ -41,3 +41,12 @@ test("Premium report navigation targets match generated section IDs", () => {
   });
   assert.match(html, /id="premium-['"]\+String\(title\)\.toLowerCase\(\)/);
 });
+
+
+test("assessment view changes move keyboard focus to the new content", () => {
+  assert.match(html, /id="question" tabindex="-1" aria-live="polite"/);
+  assert.match(html, /id="answers" role="radiogroup" aria-labelledby="question"/);
+  assert.match(html, /id="profile" tabindex="-1"/);
+  assert.match(html, /show\("results"\);\$\("profile"\)\.focus\(\)/);
+  assert.match(html, /show\("quiz"\);render\(\);\$\("question"\)\.focus\(\)/);
+});
