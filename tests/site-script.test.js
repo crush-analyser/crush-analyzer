@@ -69,6 +69,13 @@ test("developer contact is available from the footer and Premium report", () => 
   assert.match(html, /Crush%20Analyzer%20%E2%80%93%20Feedback/);
 });
 
+test("Premium preview is clearly described as free and non-purchasable", () => {
+  assert.match(html, /View Premium report preview/);
+  assert.match(html, /Premium report · free preview/);
+  assert.match(html, /free preview of the report format\. No purchase or payment is involved/);
+  assert.doesNotMatch(html, /private preview|not yet behind a purchase gate/i);
+});
+
 test("Premium category summaries label scores as indices, not percentages", () => {
   assert.match(html, /c\.score===null\?"Not enough answers":c\.score\+"\/100 frequency index/);
   assert.doesNotMatch(html, /c\.score\+"% reported frequency/);
