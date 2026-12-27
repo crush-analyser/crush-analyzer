@@ -82,6 +82,11 @@ test("Premium preview is clearly described as free and non-purchasable", () => {
   assert.doesNotMatch(html, /private preview|not yet behind a purchase gate/i);
 });
 
+test("Premium overall indicator is withheld whenever coverage is insufficient", () => {
+  assert.match(html, /!report\\.adequate\\|\\|report\\.overall===null\\?"Withheld — more answers needed"/);
+  assert.match(html, /const scoreLabel=!report\\.adequate\\|\\|report\\.overall===null\\?"Not enough evidence"/);
+});
+
 test("Premium report includes a preparation date in the view and copied text", () => {
   assert.match(html, /const preparedOn=new Date\(\)\.toLocaleDateString/);
   assert.match(html, /Prepared on "\+preparedOn\+"/);
