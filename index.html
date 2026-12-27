@@ -68,7 +68,7 @@ function premiumReportText(report){
  "OUTLOOK",report.outlook,
  "STRONGEST OBSERVED AREA",report.strongestCategory?report.strongestCategory.name:"Not established",
  "CORE AREA TO EXPLORE",report.weakestCategory?report.weakestCategory.name:"Not established",
- "CATEGORY BREAKDOWN",...report.categories.map(c=>c.name+": "+(c.score===null?"Not enough answers":c.score+"% reported frequency — "+c.bandLabel)+"; "+c.answered+" of 6 answered; weight ×"+c.weight+". "+c.scoreMeaning+" "+c.guidance),
+ "CATEGORY BREAKDOWN",...report.categories.map(c=>c.name+": "+(c.score===null?"Not enough answers":c.score+"/100 frequency index — "+c.bandLabel)+"; "+c.answered+" of 6 answered; weight ×"+c.weight+". "+c.scoreMeaning+" "+c.guidance),
  "","CROSS-CONTEXT PATTERN",report.crossContextTitle,report.crossContextDetail,
  "","A CLOSER LOOK AT YOUR ANSWERS",...(report.answerInsights.length?report.answerInsights.map(x=>"- ["+x.evidenceLabel+"] "+x.category+": "+x.question+" ("+x.answer+") — "+x.answerRead+" "+x.evidenceContext+" "+x.whyItMatters+" Suggested approach: "+x.action):["There are not enough answered observations to highlight individual patterns."]),
  "","AREAS TO WATCH",...(report.keyGaps.length?report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+") — "+x.context+" "+x.alternativeExplanation+" Suggested approach: "+x.action):["No clear low-frequency pattern stood out."]),
