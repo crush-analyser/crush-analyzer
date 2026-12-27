@@ -299,7 +299,7 @@
     }
 
     const interpretationRules = [
-      "Category percentages describe how often you reported the listed behaviours, not the likelihood that someone likes you.",
+      "Category scores are 0–100 frequency indices based on how often you reported the listed behaviours; they are not the likelihood that someone likes you.",
       "Descriptive bands use a 0–100 frequency index, calculated by scaling the average answer (0–3) to 0–100: 65–100 = behaviours reported more frequently; 35–64 = mixed pattern; 0–34 = behaviours reported less frequently. These are product guideposts, not scientifically validated cut-offs or literal percentages of occasions.",
       "Each category needs at least 3 of its 6 questions answered before its category score is displayed.",
       "The overall indicator is a weighted average: social media ×0.5, messaging ×1.0, conversation chemistry ×1.25, in-person behaviour ×1.5, and effort & mutual interest ×2.0.",
