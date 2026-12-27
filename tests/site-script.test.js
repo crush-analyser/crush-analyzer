@@ -24,3 +24,20 @@ test("the Premium engine is loaded by the page", () => {
   assert.match(html, /<script\s+src=["']premium-engine\.js["']><\/script>/i);
   assert.ok(fs.existsSync(path.join(root, "premium-engine.js")));
 });
+
+
+test("Premium report navigation targets match generated section IDs", () => {
+  const expectedTitles = [
+    "Your snapshot",
+    "Category deep dive",
+    "A closer look at your answers",
+    "A practical next step",
+    "How to read their response"
+  ];
+  const slug = title => "premium-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const links = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+  expectedTitles.forEach(title => {
+    assert.ok(links.includes(slug(title)), "missing navigation link for " + title);
+  });
+  assert.match(html, /id="premium-['"]\+String\(title\)\.toLowerCase\(\)/);
+});
