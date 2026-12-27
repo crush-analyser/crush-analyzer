@@ -114,3 +114,20 @@ test("cautious outlook is used when no more specific profile applies", () => {
   assert.equal(report.adequate, true);
   assert.equal(report.outlookTitle, "Cautious connection pattern");
 });
+
+test("mutual-connection criteria take precedence over the broader face-to-face criteria", () => {
+  const report = build(answersByCategory([2, 0, 0, 0, 0]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Mutual connection pattern");
+});
+
+test("digital-attention outlook is withheld when fewer than four social answers are scored", () => {
+  const answers = answersByCategory([0, 0, 2, 3, 3]);
+  answers[0] = 4;
+  answers[1] = 4;
+  answers[2] = 4;
+  const report = build(answers);
+  assert.equal(report.adequate, true);
+  assert.equal(report.categories[0].answered, 3);
+  assert.notEqual(report.outlookTitle, "Digital attention pattern");
+});
