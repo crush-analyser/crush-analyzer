@@ -100,7 +100,9 @@
     // Compare categories only when at least half their questions were answered.
     const ranked = categories.filter(c => c.score !== null && c.answered >= 3).slice().sort((a, b) => b.score - a.score);
     const strongestCategory = ranked[0] || null;
-    const weakestCategory = ranked.length > 1 ? ranked[ranked.length - 1] : null;
+    // The weakest area should emphasize the four core categories, not low-weight social activity.
+    const coreRanked = ranked.filter(c => [categories[1].name, categories[2].name, categories[3].name, categories[4].name].includes(c.name));
+    const weakestCategory = coreRanked.length ? coreRanked[coreRanked.length - 1] : null;
 
     const encouraging = [];
     const gaps = [];
@@ -168,6 +170,20 @@
     else if (messaging !== null && messaging >= 60 && inPerson !== null && inPerson < 50)
       invitation = "If most of your connection is online, try moving gently into real life: “We should continue this conversation over coffee sometime.”";
 
+    const clarifyingFocus = !adequate
+      ? "The most useful next step is to fill in genuine gaps naturally over time. Do not manufacture tests or monitor the other person; simply notice what happens during ordinary interactions."
+      : weakestCategory
+        ? ({
+            "Messaging & Snapchat": "For a clearer read, stop feeling responsible for restarting every chat. Leave a natural pause and notice whether they sometimes initiate or follow up themselves.",
+            "Conversation chemistry": "For a clearer read, have a relaxed conversation about something you both enjoy. Notice whether curiosity, questions and personal sharing go both ways.",
+            "In-person behaviour": "For a clearer read, create one ordinary, low-pressure chance to talk in person. Notice whether they also seek out the interaction over time.",
+            "Effort & mutual interest": "For a clearer read, make one clear, reasonable invitation if you genuinely want to. Then give them space to respond and help make it happen."
+          }[weakestCategory.name] || weakestCategory.focus)
+        : "There is no single core category that clearly needs attention. Keep noticing whether communication and effort remain mutual across settings.";
+    const avoidOverreading = online !== null && online >= 65 && (inPerson === null || inPerson < 50 || effort === null || effort < 50)
+      ? "Your online activity answers are relatively high, but that alone is not strong evidence of romantic interest. Likes, story views, streaks and quick reactions can be friendly, habitual or casual. Give more weight to direct conversation, real-life connection and follow-through."
+      : "Avoid giving one unusually warm message, a quick reply, eye contact or a social-media reaction too much weight. The more useful evidence is a repeated pattern of voluntary effort across different situations.";
+ 
     const interpretationRules = [
       "Category percentages describe how often you reported the listed behaviours, not the likelihood that someone likes you.",
       "Descriptive bands: 65–100% = frequent pattern; 35–64% = mixed pattern; 0–34% = less frequent pattern. These are simple product guideposts, not scientifically validated cut-offs.",
@@ -188,7 +204,7 @@
     return {
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
       outlookTitle, outlook, categories, strongestCategory, weakestCategory,
-      topEncouraging, keyGaps, answerInsights, patterns, nextSteps, invitation, interpretationRules,
+      topEncouraging, keyGaps, answerInsights, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, interpretationRules,
       disclaimer: "This report organizes your self-reported observations. It cannot read minds, establish romantic intent or calculate the probability that someone likes you. It is a reflection tool, not a validated psychological test."
     };
   }
