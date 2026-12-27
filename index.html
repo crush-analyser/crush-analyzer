@@ -37,6 +37,7 @@ function results(){let totals=groups.map(()=>({sum:0,n:0}));answers.forEach((a,i
 function premiumReportText(report){
  const lines=["CRUSH ANALYZER — PREMIUM REPORT",report.outlookTitle,report.outlook,"",
  "OVERALL EVIDENCE INDICATOR",report.overall===null?"Withheld — more answers needed":report.overall+"/100",
+ "YOUR STORY SO FAR",report.story.title,report.story.opening,report.story.interpretation,report.story.evidence,report.story.caution,
  "OUTLOOK",report.outlook,
  "STRONGEST OBSERVED AREA",report.strongestCategory?report.strongestCategory.name:"Not established",
  "CORE AREA TO EXPLORE",report.weakestCategory?report.weakestCategory.name:"Not established",
