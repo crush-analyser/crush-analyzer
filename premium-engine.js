@@ -3,7 +3,7 @@
 (function (root) {
   "use strict";
 
-  const answerLabels = ["Often / consistently", "Sometimes", "Rarely", "Never, despite opportunities", "Not enough opportunity / not sure"];
+  const answerLabels = ["Often / consistently", "Sometimes", "Rarely", "Never, despite opportunities", "Not enough opportunity / not sure", "Skipped"];
   const clamp = n => Math.max(0, Math.min(100, n));
   const scorePct = (sum, count) => count ? Math.round(sum / (count * 3) * 100) : null;
 
@@ -88,7 +88,7 @@
       });
     }));
     encouraging.sort((a, b) => b.strength - a.strength || b.value - a.value);
-    gaps.sort((a, b) => b.value - a.value);
+    gaps.sort((a, b) => a.value - b.value);
     const topEncouraging = encouraging.slice(0, 4);
     const keyGaps = gaps.slice(0, 4);
 
