@@ -126,6 +126,31 @@
 
     const [online, messaging, chemistry, inPerson, effort] = categories.map(c => c.score);
     const patterns = [];
+    const coreNames = [categories[1].name, categories[2].name, categories[3].name, categories[4].name];
+    const coreReported = categories.filter(c => coreNames.includes(c.name) && c.score !== null);
+    const coreFrequent = coreReported.filter(c => c.score >= 65);
+    const coreMixed = coreReported.filter(c => c.score >= 35 && c.score < 65);
+    const coreLow = coreReported.filter(c => c.score < 35);
+    let crossContextTitle = "Not enough core-category coverage";
+    let crossContextDetail = "Answer at least 3 questions in each core category to see whether the reported behaviours appear across different settings.";
+    if (coreReported.length === 4) {
+      if (coreFrequent.length >= 3) {
+        crossContextTitle = "Encouraging behaviours appear across several settings";
+        crossContextDetail = "Frequent reported behaviours appear in " + coreFrequent.map(c => c.name).join(", ") + ". A pattern across settings is more informative than one isolated signal, but it still does not establish romantic intent.";
+      } else if (coreFrequent.length === 0 && coreMixed.length >= 2) {
+        crossContextTitle = "The picture is mixed across settings";
+        crossContextDetail = "No core category falls in the frequent-pattern band. Some behaviours may still be present, but the answers do not show a consistently frequent pattern across settings.";
+      } else if (coreLow.length >= 2) {
+        crossContextTitle = "Several core areas have limited reported behaviours";
+        crossContextDetail = "The answers show less frequent behaviours in " + coreLow.map(c => c.name).join(", ") + ". Consider whether there were genuine opportunities in those areas before drawing conclusions.";
+      } else {
+        crossContextTitle = "The pattern is uneven across settings";
+        crossContextDetail = "Some core areas appear more active than others. This can reflect context, personality, shyness or different communication habits; it is worth looking at the specific situations rather than forcing one overall story.";
+      }
+    } else if (coreReported.length >= 2) {
+      crossContextTitle = "Partial cross-context picture";
+      crossContextDetail = "There is enough information to compare some core areas, but not all four. Treat this as a partial picture rather than a complete pattern.";
+    }
     if (online !== null && online >= 60 && inPerson !== null && inPerson < 40)
       patterns.push({ title: "Online attention is ahead of in-person connection", detail: "Likes, views and reactions can be friendly or habitual. The useful next question is whether that attention develops into direct conversation or time together." });
     if (inPerson !== null && inPerson >= 60 && online !== null && online < 40)
@@ -204,7 +229,7 @@
     return {
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
       outlookTitle, outlook, categories, strongestCategory, weakestCategory,
-      topEncouraging, keyGaps, answerInsights, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, interpretationRules,
+      topEncouraging, keyGaps, answerInsights, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, crossContextTitle, crossContextDetail, interpretationRules,
       disclaimer: "This report organizes your self-reported observations. It cannot read minds, establish romantic intent or calculate the probability that someone likes you. It is a reflection tool, not a validated psychological test."
     };
   }
