@@ -50,3 +50,12 @@ test("assessment view changes move keyboard focus to the new content", () => {
   assert.match(html, /show\("results"\);\$\("profile"\)\.focus\(\)/);
   assert.match(html, /show\("quiz"\);render\(\);\$\("question"\)\.focus\(\)/);
 });
+
+
+test("copy buttons support a fallback when the Clipboard API is unavailable", () => {
+  assert.match(html, /async function copyText\(text\)/);
+  assert.match(html, /navigator\.clipboard&&window\.isSecureContext/);
+  assert.match(html, /document\.execCommand\("copy"\)/);
+  assert.match(html, /copyForButton\(\$\("copy"\),window\.summary\)/);
+  assert.match(html, /copyForButton\(\$\("premiumCopy"\),window\.premiumSummary\)/);
+});
