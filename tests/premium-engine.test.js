@@ -262,12 +262,8 @@ test("Premium gives a respectful response guide for yes, alternatives, vague rep
 
 
 test("Premium does not label someone shy when engagement is present but initiative is lower", () => {
-  const answers = complete(0);
-  // Messaging starts less often, while conversation and in-person engagement remain high.
-  answers[6] = 2;
-  answers[7] = 0;
-  answers[8] = 0;
-  answers[24] = 2;
+  const answers = answersByCategory([0, 2, 0, 0, 2]);
+  // Messaging and practical effort are less frequent, while conversation and in-person engagement remain high.
   const report = build(answers);
   assert.match(report.socialStyleReading.title, /engagement is clearer than initiative/i);
   assert.match(report.socialStyleReading.detail, /cannot distinguish those explanations/i);
@@ -276,14 +272,14 @@ test("Premium does not label someone shy when engagement is present but initiati
 });
 
 test("Premium describes low reciprocity across settings without claiming to know the reason", () => {
-  const report = build(answersByCategory([2, 1, 1, 1, 1]));
+  const report = build(answersByCategory([2, 2, 2, 3, 3]));
   assert.match(report.socialStyleReading.title, /limited reported reciprocity/i);
   assert.match(report.socialStyleReading.detail, /does not reveal the reason/i);
   assert.match(report.socialStyleReading.whatWouldClarify, /step back/i);
 });
 
 test("Premium can recognize engagement and effort without calling it romantic intent", () => {
-  const report = build(answersByCategory([2, 2, 3, 2, 3]));
+  const report = build(answersByCategory([2, 2, 0, 2, 0]));
   assert.match(report.socialStyleReading.title, /engagement and practical effort/i);
   assert.match(report.socialStyleReading.detail, /cannot tell you whether the motive is romantic/i);
 });
