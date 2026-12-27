@@ -223,3 +223,28 @@ test("Premium narrative withholds a firm story when coverage is incomplete", () 
   assert.match(report.story.title, /picture is still incomplete/i);
   assert.match(report.story.opening, /not enough coverage/i);
 });
+
+
+test("warmth with weak planning or follow-through is described as a mixed signal", () => {
+  const answers = complete(0);
+  answers[25] = 3; // Plans are rarely turned into something concrete.
+  answers[26] = 2; // Follow-through is inconsistent.
+  const report = build(answers);
+  const pattern = report.patterns.find(item => /warmth is present/i.test(item.title));
+  assert.ok(pattern);
+  assert.match(pattern.detail, /care or consideration often/i);
+  assert.match(report.story.title, /warmth, but consistency/i);
+  assert.match(pattern.detail, /plans|follow through/i);
+});
+
+test("conversation engagement without spontaneous initiation gets its own explanation", () => {
+  const answers = complete(0);
+  answers[6] = 2; // Rarely starts conversations.
+  answers[7] = 0; // Often keeps conversations going.
+  answers[8] = 0; // Often asks questions.
+  const report = build(answers);
+  const pattern = report.patterns.find(item => /engage with you.*first move/i.test(item.title));
+  assert.ok(pattern);
+  assert.match(pattern.detail, /start conversations rarely/i);
+  assert.match(report.story.title, /engage with you/i);
+});
