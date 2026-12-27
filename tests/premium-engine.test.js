@@ -285,6 +285,15 @@ test("Premium can recognize engagement and effort without calling it romantic in
 });
 
 
+
+test("frequency labels do not imply that sometimes means often", () => {
+  const report = build(answersByCategory([1, 2, 2, 2, 2]));
+  assert.equal(report.categories[1].score, 67);
+  assert.equal(report.categories[1].bandLabel, "More frequently reported");
+  assert.match(report.categories[1].scoreMeaning, /often or sometimes/i);
+  assert.match(report.interpretationRules.join(" "), /behaviours reported more frequently/i);
+});
+
 test("Premium report invariants hold across a broad set of answer combinations", () => {
   // Deterministic pseudo-random coverage keeps this regression test reproducible.
   let seed = 731942;
