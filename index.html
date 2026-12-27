@@ -63,5 +63,5 @@ function renderPremium(){
 $("premium").onclick=renderPremium;
 $("premiumBack").onclick=()=>show("results");
 $("premiumCopy").onclick=async()=>{try{await navigator.clipboard.writeText(window.premiumSummary);$("premiumCopy").textContent="Copied ✓"}catch(e){$("premiumCopy").textContent="Copy unavailable"}};
-\n$("restart").onclick=()=>{answers=Array(30).fill(undefined);index=0;show("intro")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.summary);$("copy").textContent="Copied ✓"}catch(e){$("copy").textContent="Copy unavailable"}};
+$("restart").onclick=()=>{answers=Array(30).fill(undefined);index=0;show("intro")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.summary);$("copy").textContent="Copied ✓"}catch(e){$("copy").textContent="Copy unavailable"}};
 </script></body></html>
