@@ -68,3 +68,8 @@ test("developer contact is available from the footer and Premium report", () => 
   assert.match(html, /Premium%20Report%20Feedback/);
   assert.match(html, /Crush%20Analyzer%20%E2%80%93%20Feedback/);
 });
+
+test("Premium category summaries label scores as indices, not percentages", () => {
+  assert.match(html, /c\.score===null\?"Not enough answers":c\.score\+"\/100 frequency index/);
+  assert.doesNotMatch(html, /c\.score\+"% reported frequency/);
+});
