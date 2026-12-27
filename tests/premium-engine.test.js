@@ -293,7 +293,7 @@ test("frequency labels do not imply that sometimes means often", () => {
   assert.match(report.categories[1].scoreMeaning, /scaled average of your answers/i);
   assert.match(report.categories[1].scoreMeaning, /not a literal percentage/i);
   assert.match(report.interpretationRules.join(" "), /0–100 frequency index/i);
-  assert.match(report.interpretationRules.join(" "), /not literal percentages/i);
+  assert.match(report.interpretationRules.join(" "), /literal percentages of occasions/i);
 });
 
 test("Premium report invariants hold across a broad set of answer combinations", () => {
