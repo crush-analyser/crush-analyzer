@@ -87,7 +87,7 @@ function results(){let totals=groups.map(()=>({sum:0,n:0}));answers.forEach((a,i
 
 function premiumReportText(report,preparedOn){
  const lines=["CRUSH ANALYZER — PREMIUM REPORT","Prepared on "+preparedOn,report.outlookTitle,report.outlook,"",
- "OVERALL EVIDENCE INDICATOR",report.overall===null?"Withheld — more answers needed":report.overall+"/100",
+ "OVERALL EVIDENCE INDICATOR",!report.adequate||report.overall===null?"Withheld — more answers needed":report.overall+"/100",
  "YOUR STORY SO FAR",report.story.title,report.story.opening,report.story.interpretation,report.story.evidence,report.story.caution,
  "OUTLOOK",report.outlook,
  "STRONGEST OBSERVED AREA",report.strongestCategory?report.strongestCategory.name:"Not established",
@@ -116,7 +116,7 @@ function renderPremium(){
  const section=(title,body,kind="")=>'<section id="premium-'+String(title).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+'" class="premium-section '+kind+'"><h3>'+escapePremiumText(title)+'</h3>'+body+'</section>';
  const list=(arr,empty,renderItem)=>arr.length?'<ul>'+arr.map(renderItem).join("")+'</ul>':'<p class="muted">'+escapePremiumText(empty)+'</p>';
  let blocks="";
- const scoreLabel=report.overall===null?"Not enough evidence":report.overall+"/100";
+ const scoreLabel=!report.adequate||report.overall===null?"Not enough evidence":report.overall+"/100";
  const coverage=report.answered+" of 30 behaviour questions included";
  const best=report.strongestCategory?report.strongestCategory.name:"Not established";
  const weakest=report.weakestCategory?report.weakestCategory.name:"Not established";
