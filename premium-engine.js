@@ -95,8 +95,9 @@
     const answered = categories.reduce((n, c) => n + c.answered, 0);
     const coreCoverage = [1, 2, 3, 4].map(i => ({ name: categories[i].name, answered: categories[i].answered, required: 3 }));
     const adequate = answered >= 20 && coreCoverage.every(c => c.answered >= c.required);
-    const allWeight = categories.reduce((n, c) => n + (c.rawScore === null ? 0 : c.weight), 0);
-    const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.rawScore === null ? 0 : c.rawScore * c.weight), 0) / allWeight) : null;
+    // Only include categories with enough answers to support a category-level reading.
+    const allWeight = categories.reduce((n, c) => n + (c.score === null ? 0 : c.weight), 0);
+    const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.score === null ? 0 : c.score * c.weight), 0) / allWeight) : null;
     // Compare categories only when at least half their questions were answered.
     const ranked = categories.filter(c => c.score !== null && c.answered >= 3).slice().sort((a, b) => b.score - a.score);
     const strongestCategory = ranked[0] || null;
