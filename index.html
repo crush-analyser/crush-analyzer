@@ -44,7 +44,6 @@ function premiumReportText(report){
  "","CROSS-CONTEXT PATTERN",report.crossContextTitle,report.crossContextDetail,
  "","A CLOSER LOOK AT YOUR ANSWERS",...(report.answerInsights.length?report.answerInsights.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+") — "+x.answerRead+" "+(x.type==="encouraging"?x.whyItMatters:x.alternativeExplanation)+" Suggested approach: "+x.action):["There are not enough answered observations to highlight individual patterns."]),
  "","AREAS TO WATCH",...(report.keyGaps.length?report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")"):["No clear low-frequency pattern stood out."]),
- "","CROSS-CONTEXT PATTERN",report.crossContextTitle,report.crossContextDetail,
  "","MIXED-SIGNAL ANALYSIS",...(report.patterns.length?report.patterns.map(x=>"- "+x.title+": "+x.detail):["No major mismatch between categories stood out."]),
  "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),
  "","WHAT WOULD CLARIFY THIS",report.clarifyingFocus,
