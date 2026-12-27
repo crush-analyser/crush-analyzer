@@ -54,7 +54,7 @@
       item.value === 2 ? "You reported this happening sometimes; treat it as a developing pattern." :
       item.value === 1 ? "You reported this happening rarely, even if there have been chances." :
       "You reported that this has not happened despite opportunities.";
-    return { answerRead, whyItMatters: x[0], context: x[1], action: x[2] };
+    return { answerRead, whyItMatters: x[0], alternativeExplanation: x[1], action: x[2] };
   }
 
   function buildPremiumReport(groups, questions, choices, answers) {
