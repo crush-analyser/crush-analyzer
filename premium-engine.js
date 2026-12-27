@@ -266,6 +266,38 @@
       ? "Your online activity answers are relatively high, but that alone is not strong evidence of romantic interest. Likes, story views, streaks and quick reactions can be friendly, habitual or casual. Give more weight to direct conversation, real-life connection and follow-through."
       : "Avoid giving one unusually warm message, a quick reply, eye contact or a social-media reaction too much weight. The more useful evidence is a repeated pattern of voluntary effort across different situations.";
  
+    // Distinguish observable engagement from reciprocal initiative without assigning
+    // an inner motive such as shyness. The report can describe patterns, not diagnose why.
+    let socialStyleReading = {
+      title: "The reason behind the pattern is not knowable from answers alone",
+      detail: "The answers do not provide a reliable way to tell whether someone is shy, uncertain, busy, friendly or uninterested. Those explanations can look similar from the outside.",
+      whatWouldClarify: "Look for whether they sometimes choose to engage, contribute in their own way and follow through when a genuine opportunity is available."
+    };
+    if (adequate && messaging !== null && chemistry !== null && inPerson !== null && effort !== null) {
+      const engagedWhenTogether = chemistry >= 55 && inPerson >= 50;
+      const lowInitiative = messaging < 50 || effort < 50;
+      const lowAcrossContexts = chemistry < 35 && inPerson < 35 && effort < 35;
+      if (engagedWhenTogether && lowInitiative) {
+        socialStyleReading = {
+          title: "Engagement is clearer than initiative",
+          detail: "Your answers suggest that interaction can feel comfortable or engaging once it happens, while spontaneous contact or practical follow-through is less consistent. A reserved communication style or uncertainty could contribute, but the same pattern can also occur when someone enjoys the interaction without wanting to take it further. The answers cannot distinguish those explanations or establish shyness.",
+          whatWouldClarify: "Notice whether they sometimes take a small step in their own way: starting a conversation, asking something personal, suggesting another time or following through. You can also make one clear, low-pressure invitation and then leave room for their response."
+        };
+      } else if (lowAcrossContexts) {
+        socialStyleReading = {
+          title: "There is limited reported reciprocity across settings",
+          detail: "The answers show relatively few signs of engagement in conversation, in-person interaction and practical effort. That is a meaningful description of what you have observed, but it does not reveal the reason. Shyness, limited opportunity, circumstances and lack of interest cannot be separated reliably by this questionnaire.",
+          whatWouldClarify: "If there has been little genuine opportunity, allow a natural chance for interaction before concluding anything. If you have already made a clear, respectful effort and it is not returned, take the pattern seriously and step back rather than trying harder to decode it."
+        };
+      } else if (engagedWhenTogether && effort >= 60) {
+        socialStyleReading = {
+          title: "Engagement and practical effort both appear",
+          detail: "The answers suggest more than passive friendliness: interaction appears engaging and there are reported signs of effort. That is encouraging evidence of willingness to connect, although it still cannot tell you whether the motive is romantic or whether someone is naturally reserved.",
+          whatWouldClarify: "Keep getting to know each other and look for consistency. A direct, low-pressure conversation is more reliable than trying to infer a personality or intention from signals."
+        };
+      }
+    }
+
     const interpretationRules = [
       "Category percentages describe how often you reported the listed behaviours, not the likelihood that someone likes you.",
       "Descriptive bands: 65–100% = frequent pattern; 35–64% = mixed pattern; 0–34% = less frequent pattern. These are simple product guideposts, not scientifically validated cut-offs.",
@@ -334,7 +366,7 @@
     return {
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
       outlookTitle, outlook, categories, strongestCategory, weakestCategory,
-      topEncouraging, keyGaps, answerInsights, story, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, crossContextTitle, crossContextDetail, interpretationRules,
+      topEncouraging, keyGaps, answerInsights, story, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, crossContextTitle, crossContextDetail, socialStyleReading, interpretationRules,
       responseGuide: [
         { situation: "They say yes and help make a plan", meaning: "That is a positive sign of willingness to spend time together. Enjoy it without treating one plan as proof of romantic intent.", response: "Agree on a simple detail and let the time together unfold naturally." },
         { situation: "They cannot make it, but suggest another time", meaning: "A genuine alternative shows initiative and helps keep the possibility open. The follow-through will matter more than the wording alone.", response: "Be flexible if you want to, and see whether the alternative becomes a real plan." },
