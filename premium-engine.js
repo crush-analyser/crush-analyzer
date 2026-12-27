@@ -1,81 +1,157 @@
 /* Crush Analyzer Premium report engine.
-   Deterministic interpretation of self-reported behaviour; no mind-reading or probability claims. */
+   Evidence-led interpretation of self-reported behaviour. Never estimates attraction probability. */
 (function (root) {
   "use strict";
-  const strongHints = ["start conversations", "ask you questions", "curiosity", "remember personal details", "make time", "actual plan", "follow through", "effort to maintain"];
-  const weakHints = ["react to your stories", "engage with things you share", "online attention"];
-  const pct = (sum, n) => n ? Math.round(sum / (n * 3) * 100) : null;
+
+  const answerLabels = ["Often / consistently", "Sometimes", "Rarely", "Never, despite opportunities", "Not enough opportunity / not sure"];
+  const clamp = n => Math.max(0, Math.min(100, n));
+  const scorePct = (sum, count) => count ? Math.round(sum / (count * 3) * 100) : null;
+
+  const categoryGuidance = [
+    {
+      high: "There is a noticeable pattern of online engagement. Treat it as an opening for interaction, not proof of romantic interest.",
+      mid: "Online engagement appears occasional or uneven. Social-media habits vary widely, so avoid reading too much into views, likes or reactions.",
+      low: "There is relatively little online engagement in the answers. That is weak evidence on its own; some people rarely interact on social platforms.",
+      focus: "Look for whether online interaction leads to a real conversation or shared plan."
+    },
+    {
+      high: "They appear to contribute to conversations through initiation, follow-up or keeping the exchange going. That is more informative than reply speed alone.",
+      mid: "Messaging effort looks mixed. Notice whether both people initiate and whether conversations have room to end naturally.",
+      low: "You may be carrying more of the messaging. Give the other person room to initiate rather than repeatedly restarting the conversation.",
+      focus: "Try matching their level of effort for a little while and see whether they also reach out."
+    },
+    {
+      high: "There are signs of conversational engagement, curiosity or shared humour. Enjoyable chemistry matters, though it can also exist in friendship.",
+      mid: "Some conversations seem to flow, while other moments may feel less connected. Look at the pattern over time rather than one great chat.",
+      low: "The answers show limited conversational connection so far. That may reflect unfamiliarity, nerves or simply not having had the right opportunity.",
+      focus: "Choose a relaxed topic you both genuinely enjoy and see whether curiosity and questions go both ways."
+    },
+    {
+      high: "Face-to-face interactions appear to be a relative strength. Repeatedly choosing to spend time together is more useful evidence than isolated eye contact.",
+      mid: "In-person signals are mixed or situational. Group settings, confidence and personality can change how people behave.",
+      low: "There are few clear in-person signs in the answers. If you have rarely had a chance to interact one-on-one, this area may simply be unknown.",
+      focus: "Create one natural, low-pressure opportunity to talk in person, if the situation makes that comfortable."
+    },
+    {
+      high: "Mutual effort and follow-through appear to be strengths. Consistent actions over time are among the most useful signs of reciprocity.",
+      mid: "Effort is present but not consistently clear. Pay attention to whether plans, care and initiative are shared rather than relying on promises.",
+      low: "Reciprocity is the biggest area to watch. Avoid doing all the work; a connection should leave room for both people to contribute.",
+      focus: "Make one clear, low-pressure invitation if appropriate, then let their response and follow-through speak for themselves."
+    }
+  ];
 
   function buildPremiumReport(groups, questions, choices, answers) {
     const categories = groups.map((g, gi) => {
-      let sum = 0, n = 0;
+      let sum = 0, answered = 0, skipped = 0;
       const items = [];
       questions.forEach((q, qi) => {
         if (q.gi !== gi || answers[qi] === undefined) return;
-        const value = choices[answers[qi]] && choices[answers[qi]][1];
-        if (value === null || value === undefined) return;
-        sum += value; n++;
-        items.push({ question: q.q, value });
+        const choice = choices[answers[qi]];
+        const value = choice ? choice[1] : null;
+        if (value === null || value === undefined) { skipped++; return; }
+        sum += value;
+        answered++;
+        items.push({
+          question: q.q,
+          answer: answerLabels[answers[qi]] || "Answered",
+          value,
+          questionIndex: q.i
+        });
       });
-      return { name: g[0], weight: g[1], score: pct(sum, n), answered: n, items };
+      const score = scorePct(sum, answered);
+      const band = score === null ? "unknown" : score >= 65 ? "frequent" : score >= 35 ? "mixed" : "less-frequent";
+      const guidance = score === null ? "There is not enough information in this category yet. Missing opportunity is not a negative signal." :
+        categoryGuidance[gi][score >= 65 ? "high" : score >= 35 ? "mid" : "low"];
+      return { name: g[0], weight: g[1], score, answered, skipped, items, band, guidance, focus: categoryGuidance[gi].focus };
     });
-    const answered = categories.reduce((a, c) => a + c.answered, 0);
-    const adequate = answered >= 20 && [1,2,3,4].every(i => categories[i].answered >= 3);
-    const totalWeight = categories.reduce((a,c) => a + (c.score === null ? 0 : c.weight), 0);
-    const overall = totalWeight ? Math.round(categories.reduce((a,c) => a + (c.score === null ? 0 : c.score*c.weight),0) / totalWeight) : null;
-    const positives = [], cautions = [];
-    categories.forEach(c => c.items.forEach(item => {
-      const q = item.question.toLowerCase();
-      if (strongHints.some(h => q.includes(h))) {
-        if (item.value >= 2) positives.push({title:"A meaningful effort signal", detail:item.question + " Your answer suggests this happens " + (item.value === 3 ? "consistently." : "sometimes.")});
-        if (item.value <= 1) cautions.push({title:"A possible gap in reciprocity", detail:item.question + " This matters most if there have been genuine opportunities."});
-      } else if (weakHints.some(h => q.includes(h)) && item.value >= 2) {
-        positives.push({title:"Some online attention", detail:item.question + " Positive, but weaker evidence than direct effort or follow-through."});
-      }
+
+    const answered = categories.reduce((n, c) => n + c.answered, 0);
+    const coreCoverage = [1, 2, 3, 4].map(i => ({ name: categories[i].name, answered: categories[i].answered, required: 3 }));
+    const adequate = answered >= 20 && coreCoverage.every(c => c.answered >= c.required);
+    const allWeight = categories.reduce((n, c) => n + (c.score === null ? 0 : c.weight), 0);
+    const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.score === null ? 0 : c.score * c.weight), 0) / allWeight) : null;
+    const ranked = categories.filter(c => c.score !== null).slice().sort((a, b) => b.score - a.score);
+    const strongestCategory = ranked[0] || null;
+    const weakestCategory = ranked[ranked.length - 1] || null;
+
+    const encouraging = [];
+    const gaps = [];
+    categories.forEach((c, gi) => c.items.forEach(item => {
+      const importance = gi >= 3 ? "More meaningful behaviour" : gi === 2 ? "Connection signal" : gi === 1 ? "Conversation signal" : "Light digital signal";
+      if (item.value >= 2) encouraging.push({
+        category: c.name, question: item.question, answer: item.answer, value: item.value,
+        importance, strength: gi >= 3 ? 3 : gi === 2 ? 2 : 1
+      });
+      if (item.value <= 1) gaps.push({
+        category: c.name, question: item.question, answer: item.answer, value: item.value,
+        context: item.value === 0 ? "You selected never despite opportunities." : "You selected rarely; consider how often a genuine opportunity has existed."
+      });
     }));
-    const s = categories.map(c => c.score);
-    const [online, messaging, chemistry, inPerson, effort] = s;
+    encouraging.sort((a, b) => b.strength - a.strength || b.value - a.value);
+    gaps.sort((a, b) => b.value - a.value);
+    const topEncouraging = encouraging.slice(0, 4);
+    const keyGaps = gaps.slice(0, 4);
+
+    const [online, messaging, chemistry, inPerson, effort] = categories.map(c => c.score);
     const patterns = [];
     if (online !== null && online >= 60 && inPerson !== null && inPerson < 40)
-      patterns.push({title:"Online attention is stronger than in-person connection", detail:"Online engagement may be friendly or habitual. Look for whether it develops into real interaction."});
+      patterns.push({ title: "Online attention is ahead of in-person connection", detail: "Likes, views and reactions can be friendly or habitual. The useful next question is whether that attention develops into direct conversation or time together." });
     if (inPerson !== null && inPerson >= 60 && online !== null && online < 40)
-      patterns.push({title:"The connection appears stronger offline", detail:"Limited social-media activity does not cancel out positive face-to-face behaviour. People use social platforms differently."});
+      patterns.push({ title: "The connection looks stronger offline", detail: "Low social-media activity does not cancel out face-to-face warmth. Different people use social platforms very differently." });
     if (chemistry !== null && chemistry >= 60 && effort !== null && effort < 40)
-      patterns.push({title:"Good chemistry, limited follow-through", detail:"Enjoyable conversations can be genuine without showing readiness to build something. Watch whether warmth is matched by action."});
-    const knownCore = [messaging, chemistry, inPerson, effort].filter(v => v !== null);
-    if (knownCore.length >= 3 && Math.max(...knownCore)-Math.min(...knownCore) >= 40)
-      patterns.push({title:"Mixed signals across situations", detail:"Some settings look more positive than others. Context, shyness, opportunity and communication habits may explain the difference."});
+      patterns.push({ title: "Good conversation, less evidence of follow-through", detail: "Enjoyable chemistry can be genuine without showing readiness to build a closer connection. Watch whether warmth is matched by initiative and action." });
+    if (effort !== null && effort >= 60 && chemistry !== null && chemistry < 40)
+      patterns.push({ title: "Effort is present, but chemistry is less clear", detail: "Someone can be considerate or reliable without necessarily feeling romantic chemistry. Give the connection room to develop without forcing a label." });
+    const core = [messaging, chemistry, inPerson, effort].filter(v => v !== null);
+    if (core.length >= 3 && Math.max(...core) - Math.min(...core) >= 40)
+      patterns.push({ title: "Different settings show different levels of connection", detail: "This can happen because of shyness, group dynamics, busy schedules, communication style or limited opportunity. Look for repeated behaviour in comparable situations." });
+
     let outlookTitle = "Still developing";
-    let outlook = "There is not yet a consistent enough pattern to draw a firm conclusion. A small, respectful step can help clarify whether effort is returned.";
+    let outlook = "The answers show some observations, but not a consistent enough pattern for a firm interpretation. A small, respectful step can help clarify whether interest and effort are mutual.";
     if (!adequate) {
       outlookTitle = "More information needed";
-      outlook = "There are too few answered observations for a responsible overall interpretation. Missing opportunity is not negative evidence.";
+      outlook = "There are too few answered observations for a responsible overall interpretation. The report can still show individual patterns, but the overall indicator is withheld. Missing opportunity is not negative evidence.";
     } else if (effort < 35) {
-      outlookTitle = "Reciprocity is the main question";
-      outlook = "The clearest gap is mutual effort. Avoid carrying the connection alone; leave room for them to initiate and follow through.";
+      outlookTitle = "Reciprocity deserves attention";
+      outlook = "The clearest gap is mutual effort. Try not to carry the connection alone; leave space for the other person to initiate, make time or follow through.";
     } else if (effort >= 65 && chemistry >= 50 && (messaging >= 45 || inPerson >= 50)) {
-      outlookTitle = "Several encouraging signs";
-      outlook = "The answers suggest some combination of connection and reciprocal effort. That is encouraging, but it cannot establish romantic intent.";
+      outlookTitle = "Several encouraging patterns";
+      outlook = "The answers point to a combination of connection and reciprocal effort. That is encouraging evidence of engagement, but it still cannot establish romantic intent.";
     } else if (chemistry >= 60 && inPerson >= 60) {
-      outlookTitle = "Promising in-person connection";
-      outlook = "Conversation and face-to-face interaction are the strongest areas. A low-pressure invitation may clarify whether the connection extends beyond friendship.";
+      outlookTitle = "A promising in-person connection";
+      outlook = "Conversation and face-to-face interaction are the strongest areas. If you want clarity, a low-pressure invitation may help establish whether the connection extends beyond friendship.";
     }
+
     const nextSteps = [];
-    if (!adequate) nextSteps.push("Treat unanswered areas as unknown. Do not fill gaps with assumptions.");
-    if (effort !== null && effort < 45) nextSteps.push("Pause before increasing your effort. Give them a natural chance to initiate or suggest a plan.");
+    if (!adequate) nextSteps.push("Treat unanswered areas as unknown. Do not fill gaps with assumptions or count lack of opportunity as rejection.");
+    if (effort !== null && effort < 45) nextSteps.push("Pause before increasing your effort. Give them a natural chance to initiate or help make a plan.");
     if (inPerson !== null && inPerson >= 50) nextSteps.push("Build on a comfortable in-person moment with a natural conversation or simple invitation.");
     if (messaging !== null && messaging >= 50) nextSteps.push("Match their conversational energy. You do not need to keep every chat alive yourself.");
-    if (online !== null && online >= 60 && (inPerson === null || inPerson < 50)) nextSteps.push("Look for direct interaction beyond likes, views and reactions.");
+    if (online !== null && online >= 60 && (inPerson === null || inPerson < 50)) nextSteps.push("Look for direct interaction beyond likes, views and reactions before treating online attention as meaningful.");
     if (!nextSteps.length) nextSteps.push("Choose one small, respectful step that feels authentic, then notice whether effort is returned.");
-    const unique = list => list.filter((x,i,a) => a.findIndex(y => y.title===x.title && y.detail===x.detail)===i).slice(0,5);
+
+    let invitation = "If it feels appropriate, try something simple and specific: “I’ve enjoyed talking with you. Would you like to grab a coffee sometime?”";
+    if (effort !== null && effort < 40)
+      invitation = "If you decide to reach out, make one clear invitation rather than repeatedly hinting: “Would you like to do something together this week?” Then let them answer freely and watch whether they help make it happen.";
+    else if (chemistry !== null && chemistry >= 60 && inPerson !== null && inPerson >= 60)
+      invitation = "You could build on the existing connection: “I always enjoy our conversations. Want to hang out sometime, just us?” Keep it easy to accept or decline.";
+    else if (messaging !== null && messaging >= 60 && inPerson !== null && inPerson < 50)
+      invitation = "If most of your connection is online, try moving gently into real life: “We should continue this conversation over coffee sometime.”";
+
+    const interpretationRules = [
+      "A high category score means the behaviours were reported more often; it does not mean the person is romantically interested.",
+      "A low score is only meaningful when there were genuine opportunities for the behaviour to happen.",
+      "One memorable message, reaction or awkward moment should not outweigh a repeated pattern.",
+      "Friendliness, personality, culture, shyness and circumstances can explain behaviour that looks like a signal."
+    ];
+
     return {
-      adequate, answered, overall: adequate ? overall : null, outlookTitle, outlook,
-      categories, positives:unique(positives), cautions:unique(cautions), patterns,
-      strongestCategory: categories.filter(c=>c.score!==null).sort((a,b)=>b.score-a.score)[0] || null,
-      weakestCategory: categories.filter(c=>c.score!==null).sort((a,b)=>a.score-b.score)[0] || null,
-      nextSteps,
-      disclaimer:"This report organizes self-reported observations. It cannot read minds, establish romantic intent, or calculate the probability that someone likes you. Context, culture, personality, shyness and opportunity all matter."
+      adequate, answered, overall: adequate ? overall : null, coreCoverage,
+      outlookTitle, outlook, categories, strongestCategory, weakestCategory,
+      topEncouraging, keyGaps, patterns, nextSteps, invitation, interpretationRules,
+      disclaimer: "This report organizes your self-reported observations. It cannot read minds, establish romantic intent or calculate the probability that someone likes you. It is a reflection tool, not a validated psychological test."
     };
   }
+
   root.CrushPremium = Object.freeze({ buildPremiumReport });
 })(typeof window !== "undefined" ? window : this);
