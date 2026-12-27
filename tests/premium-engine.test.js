@@ -131,3 +131,25 @@ test("digital-attention outlook is withheld when fewer than four social answers 
   assert.equal(report.categories[0].answered, 3);
   assert.notEqual(report.outlookTitle, "Digital attention pattern");
 });
+
+test("realistic mixed answers produce balanced category readings and useful answer-level context", () => {
+  const answers = Array.from({ length: 30 }, (_, i) => i % 6);
+  const report = build(answers);
+  assert.equal(report.adequate, true);
+  assert.equal(report.answered, 20);
+  assert.equal(report.overall, 50);
+  assert.equal(report.outlookTitle, "Cautious connection pattern");
+  assert.ok(report.categories.every(category => category.score === 50));
+  assert.ok(report.answerInsights.some(item => item.type === "encouraging"));
+  assert.ok(report.answerInsights.some(item => item.type === "caution"));
+  assert.ok(report.answerInsights.every(item => item.alternativeExplanation && item.action));
+  assert.match(report.disclaimer, /cannot read minds/i);
+});
+
+test("strong digital activity with weak offline effort recommends direct evidence, not more online monitoring", () => {
+  const report = build(answersByCategory([0, 1, 2, 3, 3]));
+  assert.equal(report.adequate, true);
+  assert.match(report.avoidOverreading, /likes, story views, streaks and quick reactions/i);
+  assert.ok(report.nextSteps.some(step => /direct interaction beyond likes/i.test(step)));
+  assert.match(report.invitation, /coffee sometime|one clear invitation/i);
+});
