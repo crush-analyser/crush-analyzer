@@ -43,21 +43,30 @@ function premiumReportText(report){
  "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),"",report.disclaimer];
  return lines.join("\n");
 }
+function escapePremiumText(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 function renderPremium(){
  const report=window.CrushPremium.buildPremiumReport(groups,questions,choices,answers);
  $("premiumTitle").textContent=report.outlookTitle;
- $("premiumIntro").textContent=report.outlook+(report.overall===null?"":" Your overall evidence-strength indicator is "+report.overall+"/100.");
+ $("premiumIntro").textContent=report.outlook;
+ const section=(title,body)=>'<div class="card"><h3>'+escapePremiumText(title)+'</h3>'+body+'</div>';
+ const list=(arr,empty,renderItem)=>arr.length?'<ul>'+arr.map(renderItem).join("")+'</ul>':'<p class="muted">'+escapePremiumText(empty)+'</p>';
  let blocks="";
- const section=(title,body)=>'<div class="card"><h3>'+title+'</h3>'+body+'</div>';
- blocks+=section("Your overall picture",'<p>'+report.disclaimer+'</p>');
- blocks+=section("Category deep dive",report.categories.map(c=>'<p><b>'+c.name+'</b> · '+(c.score===null?'Not enough answers':c.score+'% evidence pattern')+' <span class="muted">('+c.answered+' answered)</span></p><div class="bar"><span style="width:'+(c.score||0)+'%"></span></div>').join(""));
- const list=(arr,empty)=>arr.length?'<ul>'+arr.map(x=>'<li><b>'+x.title+'</b><br>'+x.detail+'</li>').join("")+'</ul>':'<p class="muted">'+empty+'</p>';
- blocks+=section("Green flags",list(report.positives,"No clear positive pattern stood out. This does not mean there is no interest."));
- blocks+=section("Caution signs",list(report.cautions,"No clear caution pattern stood out in the answers provided."));
- blocks+=section("Mixed-signal analysis",list(report.patterns,"No major mismatch between categories stood out."));
- blocks+=section("Suggested next steps",'<ol>'+report.nextSteps.map(x=>'<li>'+x+'</li>').join("")+'</ol>');
+ const scoreLabel=report.overall===null?"Not enough evidence":report.overall+"/100";
+ const coverage=report.answered+" of 30 behaviour questions included";
+ const best=report.strongestCategory?report.strongestCategory.name:"Not established";
+ const weakest=report.weakestCategory?report.weakestCategory.name:"Not established";
+ blocks+=section("Your snapshot",'<p class="score">'+scoreLabel+'</p><p class="muted">'+escapePremiumText(coverage)+' · '+(report.adequate?'Enough coverage for an overall indicator':'Limited coverage — overall indicator withheld')+'</p><p><b>Strongest observed area:</b> '+escapePremiumText(best)+'</p><p><b>Area needing the most clarity:</b> '+escapePremiumText(weakest)+'</p><p class="muted">This is a summary of reported behaviour, not a chance or probability of attraction.</p>');
+ blocks+=section("Evidence coverage",'<p>'+escapePremiumText(coverage)+'.</p><ul>'+report.coreCoverage.map(x=>'<li>'+escapePremiumText(x.name)+': '+x.answered+' answered (at least '+x.required+' needed)</li>').join("")+'</ul><p class="muted">“Not enough opportunity / not sure” answers are excluded. Missing information is not treated as a negative signal.</p>');
+ blocks+=section("Category deep dive",report.categories.map(c=>'<div style="margin:18px 0"><p><b>'+escapePremiumText(c.name)+'</b> · '+(c.score===null?'Not enough answers':c.score+'% reported frequency')+' <span class="muted">('+c.answered+' answered)</span></p><div class="bar"><span style="width:'+(c.score||0)+'%"></span></div><p>'+escapePremiumText(c.guidance)+'</p><p class="muted"><b>What to look for:</b> '+escapePremiumText(c.focus)+'</p></div>').join(""));
+ blocks+=section("Most encouraging observations",list(report.topEncouraging,"No clear encouraging pattern stood out in the answers. This does not mean there is no interest.",x=>'<li><b>'+escapePremiumText(x.category)+' · '+escapePremiumText(x.importance)+'</b><p>'+escapePremiumText(x.question)+'</p><p class="muted">Your answer: '+escapePremiumText(x.answer)+'.</p></li>'));
+ blocks+=section("Areas to watch",list(report.keyGaps,"No clear low-frequency pattern stood out in the answered questions.",x=>'<li><b>'+escapePremiumText(x.category)+'</b><p>'+escapePremiumText(x.question)+'</p><p class="muted">Your answer: '+escapePremiumText(x.answer)+'. '+escapePremiumText(x.context)+'</p></li>'));
+ blocks+=section("Mixed-signal analysis",list(report.patterns,"No major mismatch between categories stood out. That does not remove all uncertainty.",x=>'<li><b>'+escapePremiumText(x.title)+'</b><p>'+escapePremiumText(x.detail)+'</p></li>'));
+ blocks+=section("A practical next step",'<ol>'+report.nextSteps.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ol><p><b>A low-pressure way to say it</b></p><blockquote>'+escapePremiumText(report.invitation)+'</blockquote><p class="muted">Only use an invitation if it feels appropriate and safe in your situation. A no, no response, or lack of follow-through should be respected without repeated pressure.</p>');
+ blocks+=section("How to interpret this report",'<ul>'+report.interpretationRules.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ul><p class="muted">'+escapePremiumText(report.disclaimer)+'</p>');
  $("premiumContent").innerHTML=blocks;
- window.premiumSummary=premiumReportText(report);
+ window.premiumSummary=premiumReportText(report)+"\n\nMOST ENCOURAGING OBSERVATIONS\n"+report.topEncouraging.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")").join("\n")+"\n\nAREAS TO WATCH\n"+report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")").join("\n")+"\n\nSUGGESTED INVITATION\n"+report.invitation;
  show("premiumReport");
 }
 $("premium").onclick=renderPremium;
