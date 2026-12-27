@@ -120,7 +120,30 @@
         context: item.value === 0 ? "You selected never despite opportunities." : "You selected rarely; consider how often a genuine opportunity has existed."
       });
     }));
-    encouraging.sort((a, b) => b.strength - a.strength || b.value - a.value);
+    // Rank highlights by the kind of behaviour they describe, not just answer frequency.
+    // Direct effort and in-person choices generally carry more context than passive digital activity.
+    const evidenceRank = [0, 1, 2, 3, 4];
+    const evidenceLabels = [
+      "Light digital signal",
+      "Conversation effort",
+      "Connection signal",
+      "In-person behaviour",
+      "Reciprocal effort"
+    ];
+    const evidenceContext = [
+      "This is a low-context signal: it can reflect ordinary social-media habits or friendliness.",
+      "This shows some active communication, but messaging style and circumstances vary.",
+      "This can show personal engagement or chemistry, which can also occur in friendship.",
+      "Repeated voluntary in-person interaction is more informative than passive online attention, though setting and personality still matter.",
+      "Making time, initiating and following through are among the clearest behavioural signs of reciprocity; they still do not prove romantic intent."
+    ];
+    encouraging.forEach(item => {
+      const categoryIndex = categories.findIndex(c => c.name === item.category);
+      item.evidenceRank = evidenceRank[categoryIndex] ?? 0;
+      item.evidenceLabel = evidenceLabels[categoryIndex] ?? evidenceLabels[0];
+      item.evidenceContext = evidenceContext[categoryIndex] ?? evidenceContext[0];
+    });
+    encouraging.sort((a, b) => b.evidenceRank - a.evidenceRank || b.value - a.value);
     gaps.sort((a, b) => a.value - b.value);
     const topEncouraging = encouraging.slice(0, 4);
     const keyGaps = gaps.slice(0, 4);
