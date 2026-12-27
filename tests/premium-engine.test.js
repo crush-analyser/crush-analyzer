@@ -32,7 +32,7 @@ test("all consistently positive answers produce complete, encouraging evidence",
   assert.equal(report.adequate, true);
   assert.equal(report.answered, 30);
   assert.equal(report.overall, 100);
-  assert.equal(report.outlookTitle, "Several encouraging patterns");
+  assert.equal(report.outlookTitle, "Mutual connection pattern");
   assert.match(report.crossContextTitle, /across several settings/i);
 });
 
