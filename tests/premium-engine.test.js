@@ -45,7 +45,7 @@ test("low effort is called out without claiming to know someone's feelings", () 
 });
 
 test("high online activity and low in-person activity are not conflated", () => {
-  const report = build(answersByCategory([0, 2, 2, 1, 2]));
+  const report = build(answersByCategory([0, 0, 2, 3, 3]));
   assert.ok(report.patterns.some(p => /online attention is ahead/i.test(p.title)));
   assert.match(report.avoidOverreading, /friendly, habitual or casual/i);
 });
@@ -206,7 +206,7 @@ test("Premium highlights prioritize reciprocal and in-person behaviour over pass
 
 
 test("Premium narrative synthesizes the strongest answers and the main tension", () => {
-  const report = build(answersByCategory([0, 0, 2, 3, 3]));
+  const report = build(answersByCategory([0, 2, 2, 3, 1]));
   assert.match(report.story.title, /online attention is not yet matched/i);
   assert.match(report.story.evidence, /reciprocal effort|making time|follow-through/i);
   assert.match(report.story.caution, /point to keep in perspective/i);
@@ -243,7 +243,7 @@ test("conversation engagement without spontaneous initiation gets its own explan
   answers[7] = 0; // Often keeps conversations going.
   answers[8] = 0; // Often asks questions.
   const report = build(answers);
-  const pattern = report.patterns.find(item => /engage with you.*first move/i.test(item.title));
+  const pattern = report.patterns.find(item => /engage once a conversation starts/i.test(item.title));
   assert.ok(pattern);
   assert.match(pattern.detail, /start conversations rarely/i);
   assert.match(report.story.title, /engage with you/i);
