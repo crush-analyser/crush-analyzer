@@ -1,0 +1,9 @@
+{
+  "name": "crush-analyzer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Crush Analyzer static assessment site",
+  "scripts": {
+    "test": "node --test"
+  }
+}
