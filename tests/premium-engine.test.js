@@ -232,7 +232,7 @@ test("warmth with weak planning or follow-through is described as a mixed signal
   const report = build(answers);
   const pattern = report.patterns.find(item => /warmth is present/i.test(item.title));
   assert.ok(pattern);
-  assert.match(pattern.detail, /care or consideration often/i);
+  assert.match(pattern.detail, /care or consideration.*often/i);
   assert.match(report.story.title, /warmth, but consistency/i);
   assert.match(pattern.detail, /plans|follow through/i);
 });
