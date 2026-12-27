@@ -191,3 +191,15 @@ test("fewer than three social answers are excluded from the weighted overall ind
   assert.equal(limitedSocial.categories[0].score, null);
   assert.equal(limitedSocial.overall, 0);
 });
+
+
+test("Premium highlights prioritize reciprocal and in-person behaviour over passive digital signals", () => {
+  const report = build(complete(0));
+  assert.equal(report.answerInsights.length, 3);
+  assert.ok(report.answerInsights.every(item => item.evidenceLabel === "Reciprocal effort"));
+  assert.deepEqual(
+    report.answerInsights.map(item => item.evidenceRank),
+    [...report.answerInsights.map(item => item.evidenceRank)].sort((a, b) => b - a)
+  );
+  assert.ok(report.answerInsights.every(item => /do not prove romantic intent/i.test(item.evidenceContext)));
+});
