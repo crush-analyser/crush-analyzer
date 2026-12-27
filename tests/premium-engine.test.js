@@ -116,7 +116,7 @@ test("cautious outlook is used when no more specific profile applies", () => {
 });
 
 test("mutual-connection criteria take precedence over the broader face-to-face criteria", () => {
-  const report = build(answersByCategory([2, 0, 0, 0, 0]));
+  const report = build(answersByCategory([2, 0, 2, 2, 3]));
   assert.equal(report.adequate, true);
   assert.equal(report.outlookTitle, "Mutual connection pattern");
 });
