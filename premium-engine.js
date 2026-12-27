@@ -83,10 +83,10 @@
       const scoreMeaning = score === null
         ? "Answer at least 3 questions in this category before interpreting its pattern."
         : score >= 65
-          ? "You reported many of these behaviours as happening sometimes or often; this describes observed frequency, not romantic intent."
+          ? "This index is a scaled average of your answers: higher values mean the listed behaviours were reported more often. It is not a literal percentage of occasions or a measure of romantic intent."
           : score >= 35
-            ? "Your answers are mixed: some behaviours appear, while others are less consistent."
-            : "You reported these behaviours less often. This is only meaningful if there were genuine opportunities for them to happen.";
+            ? "This scaled average falls in the middle guide band: some behaviours appear, while others are less consistent. It is not a literal percentage of occasions."
+            : "This scaled average falls in the lower guide band. It is only meaningful if there were genuine opportunities for the behaviours to happen; it is not a literal percentage of occasions.";
       const guidance = score === null ? "At least 3 of the 6 questions are needed for a useful category-level reading. Missing opportunity is not a negative signal." :
         categoryGuidance[gi][score >= 65 ? "high" : score >= 35 ? "mid" : "low"];
       return { name: g[0], weight: g[1], score, rawScore, answered, skipped, items, band, bandLabel, scoreMeaning, guidance, focus: categoryGuidance[gi].focus };
@@ -300,7 +300,7 @@
 
     const interpretationRules = [
       "Category percentages describe how often you reported the listed behaviours, not the likelihood that someone likes you.",
-      "Descriptive bands: 65–100% = behaviours reported more frequently; 35–64% = mixed pattern; 0–34% = behaviours reported less frequently. These are simple product guideposts, not scientifically validated cut-offs.",
+      "Descriptive bands use a 0–100 frequency index, calculated by scaling the average answer (0–3) to 0–100: 65–100 = behaviours reported more frequently; 35–64 = mixed pattern; 0–34 = behaviours reported less frequently. These are product guideposts, not scientifically validated cut-offs or literal percentages of occasions.",
       "Each category needs at least 3 of its 6 questions answered before its category score is displayed.",
       "The overall indicator is a weighted average: social media ×0.5, messaging ×1.0, conversation chemistry ×1.25, in-person behaviour ×1.5, and effort & mutual interest ×2.0.",
       "The overall indicator is shown only with at least 20 scored answers and at least 3 answers in each of the four core categories: messaging, chemistry, in-person and effort.",
