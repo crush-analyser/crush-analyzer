@@ -79,7 +79,7 @@
       // Show category-level interpretation only after at least half the category is answered.
       const score = answered >= 3 ? rawScore : null;
       const band = score === null ? "unknown" : score >= 65 ? "frequent" : score >= 35 ? "mixed" : "less-frequent";
-      const bandLabel = score === null ? "Not enough answers" : score >= 65 ? "More frequently reported" : score >= 35 ? "Mixed pattern" : "Less frequent pattern";
+      const bandLabel = score === null ? "Not enough answers" : score >= 65 ? "More frequently reported" : score >= 35 ? "Mixed pattern" : "Less frequently reported";
       const scoreMeaning = score === null
         ? "Answer at least 3 questions in this category before interpreting its pattern."
         : score >= 65
