@@ -78,7 +78,7 @@ test("Premium preview is clearly described as free and non-purchasable", () => {
 
 test("Premium report includes a preparation date in the view and copied text", () => {
   assert.match(html, /const preparedOn=new Date\(\)\.toLocaleDateString/);
-  assert.match(html, /Prepared on \+"\+preparedOn\+/);
+  assert.match(html, /Prepared on "\+preparedOn\+"/);
   assert.match(html, /premiumReportText\(report,preparedOn\)/);
   assert.match(html, /COMMUNICATION STYLE & RECIPROCITY/);
   assert.doesNotMatch(html, /RESERVED STYLE OR LIMITED RECIPROCITY/);
