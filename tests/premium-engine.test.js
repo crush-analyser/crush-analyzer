@@ -153,3 +153,23 @@ test("strong digital activity with weak offline effort recommends direct evidenc
   assert.ok(report.nextSteps.some(step => /direct interaction beyond likes/i.test(step)));
   assert.match(report.invitation, /coffee sometime|one clear invitation/i);
 });
+
+test("overall indicator applies the published category weights rather than a simple average", () => {
+  const report = build(answersByCategory([0, 3, 3, 3, 3]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.categories[0].score, 100);
+  assert.equal(report.categories[1].score, 0);
+  assert.equal(report.categories[4].score, 0);
+  assert.equal(report.overall, 8);
+});
+
+test("not-sure answers do not create caution insights or count as missed behaviour", () => {
+  const answers = complete(0);
+  for (let i = 0; i < 6; i++) answers[i] = 4;
+  const report = build(answers);
+  assert.equal(report.categories[0].score, null);
+  assert.equal(report.categories[0].answered, 0);
+  assert.equal(report.categories[0].skipped, 6);
+  assert.ok(!report.keyGaps.some(item => item.category === "Social media behaviour"));
+  assert.match(report.interpretationRules.join(" "), /Missing opportunity is unknown, not negative evidence/i);
+});
