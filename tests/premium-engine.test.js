@@ -45,7 +45,7 @@ test("low effort is called out without claiming to know someone's feelings", () 
 });
 
 test("high online activity and low in-person activity are not conflated", () => {
-  const report = build(answersByCategory([0, 0, 2, 3, 3]));
+  const report = build(answersByCategory([0, 2, 2, 1, 2]));
   assert.ok(report.patterns.some(p => /online attention is ahead/i.test(p.title)));
   assert.match(report.avoidOverreading, /friendly, habitual or casual/i);
 });
