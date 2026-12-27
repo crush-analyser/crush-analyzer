@@ -90,7 +90,7 @@
     // Compare categories only when at least half their questions were answered.
     const ranked = categories.filter(c => c.score !== null && c.answered >= 3).slice().sort((a, b) => b.score - a.score);
     const strongestCategory = ranked[0] || null;
-    const weakestCategory = ranked[ranked.length - 1] || null;
+    const weakestCategory = ranked.length > 1 ? ranked[ranked.length - 1] : null;
 
     const encouraging = [];
     const gaps = [];
