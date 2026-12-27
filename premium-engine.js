@@ -150,6 +150,19 @@
 
     const [online, messaging, chemistry, inPerson, effort] = categories.map(c => c.score);
     const patterns = [];
+    const effortItems = categories[4].items;
+    const effortAnswer = questionIndex => effortItems.find(item => item.questionIndex === questionIndex) || null;
+    const careSignal = effortAnswer(3);
+    const planningSignal = effortAnswer(1);
+    const followThroughSignal = effortAnswer(2);
+    const practicalSignals = [planningSignal, followThroughSignal].filter(Boolean);
+    const warmthWithoutConsistency = !!(careSignal && careSignal.value >= 2 &&
+      practicalSignals.length >= 1 && practicalSignals.some(item => item.value <= 1));
+    const messagingItems = categories[1].items;
+    const startsChats = messagingItems.find(item => item.questionIndex === 0) || null;
+    const sustainsChats = [1, 2].map(i => messagingItems.find(item => item.questionIndex === i)).filter(Boolean);
+    const conversationWithoutInitiation = !!(startsChats && startsChats.value <= 1 &&
+      sustainsChats.length >= 1 && sustainsChats.some(item => item.value >= 2));
     const coreNames = [categories[1].name, categories[2].name, categories[3].name, categories[4].name];
     const coreReported = categories.filter(c => coreNames.includes(c.name) && c.score !== null);
     const coreFrequent = coreReported.filter(c => c.score >= 65);
@@ -183,6 +196,20 @@
       patterns.push({ title: "Good conversation, less evidence of follow-through", detail: "Enjoyable chemistry can be genuine without showing readiness to build a closer connection. Watch whether warmth is matched by initiative and action." });
     if (effort !== null && effort >= 60 && chemistry !== null && chemistry < 40)
       patterns.push({ title: "Effort is present, but chemistry is less clear", detail: "Someone can be considerate or reliable without necessarily feeling romantic chemistry. Give the connection room to develop without forcing a label." });
+    if (warmthWithoutConsistency) {
+      const lowPractical = practicalSignals.filter(item => item.value <= 1).map(item => item.question.toLowerCase());
+      patterns.push({
+        title: "Warmth is present, but practical follow-through is uneven",
+        detail: "You reported care or consideration " + careSignal.answer.toLowerCase() + ", while " + lowPractical.join(" and ") + " was reported less often. Someone can be genuinely warm and still be unsure, busy or unavailable; the clearest thing to watch is whether plans become real and effort is shared over time."
+      });
+    }
+    if (conversationWithoutInitiation) {
+      const positiveSustaining = sustainsChats.filter(item => item.value >= 2).map(item => item.question.toLowerCase());
+      patterns.push({
+        title: "They may engage once a conversation starts more than they initiate it",
+        detail: "You reported that they start conversations " + startsChats.answer.toLowerCase() + ", while " + positiveSustaining.join(" and ") + " was reported more often. This can reflect a reserved communication style, but it is still useful to notice whether they sometimes take the first step without prompting."
+      });
+    }
     const core = [messaging, chemistry, inPerson, effort].filter(v => v !== null);
     if (core.length >= 3 && Math.max(...core) - Math.min(...core) >= 40)
       patterns.push({ title: "Different settings show different levels of connection", detail: "This can happen because of shyness, group dynamics, busy schedules, communication style or limited opportunity. Look for repeated behaviour in comparable situations." });
@@ -280,6 +307,14 @@
       storyTitle = "The stronger signs appear away from social media";
       storyOpening = "Your answers suggest that face-to-face interaction is more noticeable than online activity.";
       storyInterpretation = "That is a useful reminder that people have different online habits. Repeated in-person warmth and voluntary time together deserve more attention than social-media frequency.";
+    } else if (adequate && warmthWithoutConsistency) {
+      storyTitle = "There is warmth, but consistency is the question";
+      storyOpening = "Your answers describe care or consideration alongside less frequent planning or follow-through. Those can coexist without giving a simple yes-or-no answer about someone's intentions.";
+      storyInterpretation = "Warmth matters, but plans becoming real and effort being shared are more useful ways to understand whether a connection is moving forward. Circumstances and communication styles still matter.";
+    } else if (adequate && conversationWithoutInitiation) {
+      storyTitle = "They engage with you, but may not often make the first move";
+      storyOpening = "Your answers suggest that conversations can be engaging once they get going, while spontaneous initiation is less common.";
+      storyInterpretation = "Some people are naturally quieter or hesitant about starting chats. Rather than testing them, leave a little room for them to initiate sometimes and notice the pattern over time.";
     } else if (adequate && chemistry >= 60 && effort !== null && effort < 50) {
       storyTitle = "The conversations may flow better than the follow-through";
       storyOpening = "You describe enjoyable conversation, but the practical signs of shared initiative are less consistent.";
