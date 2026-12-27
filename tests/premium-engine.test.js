@@ -248,3 +248,14 @@ test("conversation engagement without spontaneous initiation gets its own explan
   assert.match(pattern.detail, /start conversations rarely/i);
   assert.match(report.story.title, /engage with you/i);
 });
+
+
+test("Premium gives a respectful response guide for yes, alternatives, vague replies and no", () => {
+  const report = build(complete(0));
+  assert.equal(report.responseGuide.length, 4);
+  assert.match(report.responseGuide[0].meaning, /positive sign/i);
+  assert.match(report.responseGuide[1].meaning, /suggest another time|genuine alternative/i);
+  assert.match(report.responseGuide[2].response, /leave the door open once/i);
+  assert.match(report.responseGuide[3].response, /Respect it/i);
+  assert.match(report.responseGuide[3].response, /do not keep pressing/i);
+});
