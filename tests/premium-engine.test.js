@@ -141,7 +141,8 @@ test("realistic mixed answers produce balanced category readings and useful answ
   assert.equal(report.outlookTitle, "Cautious connection pattern");
   assert.ok(report.categories.every(category => category.score === 50));
   assert.ok(report.answerInsights.some(item => item.type === "encouraging"));
-  assert.ok(report.answerInsights.some(item => item.type === "caution"));
+  assert.ok(report.answerInsights.every(item => item.type === "encouraging"));
+  assert.ok(report.keyGaps.some(item => item.alternativeExplanation && item.action));
   assert.ok(report.answerInsights.every(item => item.alternativeExplanation && item.action));
   assert.match(report.disclaimer, /cannot read minds/i);
 });
