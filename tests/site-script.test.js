@@ -76,6 +76,14 @@ test("Premium preview is clearly described as free and non-purchasable", () => {
   assert.doesNotMatch(html, /private preview|not yet behind a purchase gate/i);
 });
 
+test("Premium report can be printed or saved as a PDF", () => {
+  assert.match(html, /id="premiumPrint">Print \/ save as PDF/);
+  assert.match(html, /\$\("premiumPrint"\)\.onclick=\(\)=>window\.print\(\)/);
+  assert.match(html, /@media print\{/);
+  assert.match(html, /#premiumReport:not\(\.hidden\)\{display:block!important/);
+  assert.match(html, /#premiumReport>\.actions\{display:none!important\}/);
+});
+
 test("Premium category summaries label scores as indices, not percentages", () => {
   assert.match(html, /c\.score===null\?"Not enough answers":c\.score\+"\/100 frequency index/);
   assert.doesNotMatch(html, /c\.score\+"% reported frequency/);
