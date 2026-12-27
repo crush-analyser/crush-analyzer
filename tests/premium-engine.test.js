@@ -286,6 +286,30 @@ test("Premium can recognize engagement and effort without calling it romantic in
 
 
 
+test("low social-media activity does not erase stronger face-to-face evidence", () => {
+  const report = build(answersByCategory([3, 1, 1, 0, 1]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Face-to-face connection pattern");
+  assert.match(report.story.title, /stronger signs appear away from social media/i);
+  assert.ok(report.patterns.some(item => /connection looks stronger offline/i.test(item.title)));
+  assert.match(report.avoidOverreading, /people use social platforms very differently|repeated pattern/i);
+});
+
+test("incomplete coverage can show supported category insights without an overall verdict", () => {
+  const answers = Array(30).fill(4);
+  // Three answered observations in each core category, but fewer than 20 overall.
+  [1, 2, 3, 4].forEach(gi => {
+    for (let i = gi * 6; i < gi * 6 + 3; i++) answers[i] = 0;
+  });
+  const report = build(answers);
+  assert.equal(report.adequate, false);
+  assert.equal(report.overall, null);
+  assert.equal(report.categories[1].score, 100);
+  assert.equal(report.categories[4].score, 100);
+  assert.match(report.story.title, /picture is still incomplete/i);
+  assert.match(report.clarifyingFocus, /do not manufacture tests or monitor/i);
+});
+
 test("frequency labels do not imply that sometimes means often", () => {
   const report = build(answersByCategory([1, 1, 1, 1, 1]));
   assert.equal(report.categories[1].score, 67);
