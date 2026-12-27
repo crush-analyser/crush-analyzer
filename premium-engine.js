@@ -171,12 +171,18 @@
     } else if (effort < 35) {
       outlookTitle = "Reciprocity deserves attention";
       outlook = "The clearest gap is mutual effort. Try not to carry the connection alone; leave space for the other person to initiate, make time or follow through.";
-    } else if (effort >= 65 && chemistry >= 50 && (messaging >= 45 || inPerson >= 50)) {
-      outlookTitle = "Several encouraging patterns";
-      outlook = "The answers point to a combination of connection and reciprocal effort. That is encouraging evidence of engagement, but it still cannot establish romantic intent.";
-    } else if (chemistry >= 60 && inPerson >= 60) {
-      outlookTitle = "A promising in-person connection";
-      outlook = "Conversation and face-to-face interaction are the strongest areas. If you want clarity, a low-pressure invitation may help establish whether the connection extends beyond friendship.";
+    } else if (effort >= 75 && inPerson >= 65 && chemistry >= 60) {
+      outlookTitle = "Mutual connection pattern";
+      outlook = "The answers meet the free assessment's criteria for a mutual-connection pattern: frequent reported effort, in-person engagement and conversation chemistry. This is encouraging evidence of engagement, not proof of romantic intent.";
+    } else if (inPerson >= 70 && chemistry >= 55) {
+      outlookTitle = "Face-to-face connection pattern";
+      outlook = "The answers meet the free assessment's criteria for a face-to-face connection pattern. Conversation and in-person engagement stand out; that can also happen in friendship, so clear communication matters.";
+    } else if (categories[0].answered >= 4 && online >= 70 && inPerson < 40) {
+      outlookTitle = "Digital attention pattern";
+      outlook = "The answers meet the free assessment's criteria for a digital-attention pattern. Online activity may be an opening for interaction, but it is not a substitute for direct connection or reciprocal effort.";
+    } else if (overall >= 45) {
+      outlookTitle = "Cautious connection pattern";
+      outlook = "The overall reported-behaviour indicator meets the free assessment's cautious-connection threshold. Some signs are present, but the pattern does not meet the more specific profile criteria.";
     }
 
     const nextSteps = [];
