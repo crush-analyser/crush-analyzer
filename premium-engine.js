@@ -291,31 +291,34 @@
       ? "Your answers give a useful snapshot of the behaviours you have noticed, but they cannot tell us what the other person feels."
       : "There are some observations here, but not enough coverage to responsibly summarize the overall pattern. Unknown areas should stay unknown.";
     let storyInterpretation = "The most useful way to read this is to look at repeated actions across settings, not to treat any one answer as a verdict.";
-    if (adequate && effort !== null && effort < 35) {
+    if (!adequate) {
+      storyTitle = "Your picture is still incomplete";
+      storyOpening = "There are some observations here, but not enough coverage to responsibly summarize the overall pattern. Unknown areas should stay unknown.";
+    } else if (effort !== null && effort < 35) {
       storyTitle = "The main question is whether effort is mutual";
       storyOpening = "Your answers describe some moments of connection, but the clearest concern is whether both people are helping the connection move forward.";
       storyInterpretation = "Warm conversations or occasional attention can feel meaningful. They become more informative when the other person also initiates, makes time and follows through.";
-    } else if (adequate && effort >= 65 && inPerson >= 60 && chemistry >= 60) {
-      storyTitle = "Several kinds of connection are showing up";
-      storyOpening = "Your answers point to engagement in conversation, in-person interaction and mutual effort—not just passive online attention.";
-      storyInterpretation = "That combination is encouraging because the pattern appears in more than one setting. It still could describe a close friendship, so the person's intentions are best clarified through communication.";
-    } else if (adequate && online !== null && online >= 65 && (inPerson === null || inPerson < 50 || effort === null || effort < 50)) {
-      storyTitle = "Online attention is not yet matched by clear real-world evidence";
-      storyOpening = "You notice online engagement, while the answers show less consistent evidence in person or through follow-through.";
-      storyInterpretation = "This does not mean the online attention is meaningless. It means it is too early to treat likes, views or reactions as a strong conclusion without more direct, mutual interaction.";
-    } else if (adequate && inPerson >= 60 && online !== null && online < 40) {
-      storyTitle = "The stronger signs appear away from social media";
-      storyOpening = "Your answers suggest that face-to-face interaction is more noticeable than online activity.";
-      storyInterpretation = "That is a useful reminder that people have different online habits. Repeated in-person warmth and voluntary time together deserve more attention than social-media frequency.";
-    } else if (adequate && warmthWithoutConsistency) {
+    } else if (warmthWithoutConsistency) {
       storyTitle = "There is warmth, but consistency is the question";
       storyOpening = "Your answers describe care or consideration alongside less frequent planning or follow-through. Those can coexist without giving a simple yes-or-no answer about someone's intentions.";
       storyInterpretation = "Warmth matters, but plans becoming real and effort being shared are more useful ways to understand whether a connection is moving forward. Circumstances and communication styles still matter.";
-    } else if (adequate && conversationWithoutInitiation) {
+    } else if (conversationWithoutInitiation) {
       storyTitle = "They engage with you, but may not often make the first move";
       storyOpening = "Your answers suggest that conversations can be engaging once they get going, while spontaneous initiation is less common.";
       storyInterpretation = "Some people are naturally quieter or hesitant about starting chats. Rather than testing them, leave a little room for them to initiate sometimes and notice the pattern over time.";
-    } else if (adequate && chemistry >= 60 && effort !== null && effort < 50) {
+    } else if (effort >= 75 && inPerson >= 65 && chemistry >= 60) {
+      storyTitle = "Several kinds of connection are showing up";
+      storyOpening = "Your answers point to engagement in conversation, in-person interaction and mutual effort—not just passive online attention.";
+      storyInterpretation = "That combination is encouraging because the pattern appears in more than one setting. It still could describe a close friendship, so the person's intentions are best clarified through communication.";
+    } else if (online !== null && online >= 65 && (inPerson === null || inPerson < 50 || effort === null || effort < 50)) {
+      storyTitle = "Online attention is not yet matched by clear real-world evidence";
+      storyOpening = "You notice online engagement, while the answers show less consistent evidence in person or through follow-through.";
+      storyInterpretation = "This does not mean the online attention is meaningless. It means it is too early to treat likes, views or reactions as a strong conclusion without more direct, mutual interaction.";
+    } else if (inPerson >= 60 && online !== null && online < 40) {
+      storyTitle = "The stronger signs appear away from social media";
+      storyOpening = "Your answers suggest that face-to-face interaction is more noticeable than online activity.";
+      storyInterpretation = "That is a useful reminder that people have different online habits. Repeated in-person warmth and voluntary time together deserve more attention than social-media frequency.";
+    } else if (chemistry >= 60 && effort !== null && effort < 50) {
       storyTitle = "The conversations may flow better than the follow-through";
       storyOpening = "You describe enjoyable conversation, but the practical signs of shared initiative are less consistent.";
       storyInterpretation = "Chemistry can be genuine without meaning someone is ready to pursue something closer. Watch whether good conversations are matched by actions over time.";
