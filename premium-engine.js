@@ -335,6 +335,12 @@
       adequate, answered, overall: adequate ? overall : null, coreCoverage,
       outlookTitle, outlook, categories, strongestCategory, weakestCategory,
       topEncouraging, keyGaps, answerInsights, story, patterns, nextSteps, invitation, clarifyingFocus, avoidOverreading, crossContextTitle, crossContextDetail, interpretationRules,
+      responseGuide: [
+        { situation: "They say yes and help make a plan", meaning: "That is a positive sign of willingness to spend time together. Enjoy it without treating one plan as proof of romantic intent.", response: "Agree on a simple detail and let the time together unfold naturally." },
+        { situation: "They cannot make it, but suggest another time", meaning: "A genuine alternative shows initiative and helps keep the possibility open. The follow-through will matter more than the wording alone.", response: "Be flexible if you want to, and see whether the alternative becomes a real plan." },
+        { situation: "They respond warmly but stay vague", meaning: "Warmth can be sincere, but a vague response does not establish a plan. They may be unsure, busy or simply not interested in meeting one-on-one.", response: "You can leave the door open once, then let them take the next step. Avoid repeatedly asking for clarity through hints." },
+        { situation: "They decline, do not reply, or do not follow through", meaning: "Treat the answer or lack of follow-through as a boundary or lack of availability, whatever the reason may be.", response: "Respect it, do not keep pressing, and put your energy into connections where effort is returned." }
+      ],
       disclaimer: "This report organizes your self-reported observations. It cannot read minds, establish romantic intent or calculate the probability that someone likes you. It is a reflection tool, not a validated psychological test."
     };
   }
