@@ -174,3 +174,20 @@ test("not-sure answers do not create caution insights or count as missed behavio
   assert.ok(!report.keyGaps.some(item => item.category === "Social media behaviour"));
   assert.match(report.interpretationRules.join(" "), /Missing opportunity is unknown, not negative evidence/i);
 });
+
+
+test("fewer than three social answers are excluded from the weighted overall indicator", () => {
+  const answers = answersByCategory([0, 3, 3, 3, 3]);
+  answers[2] = 4;
+  answers[3] = 4;
+  const report = build(answers);
+  assert.equal(report.categories[0].answered, 4);
+  assert.equal(report.categories[0].score, 100);
+  assert.equal(report.overall, 8);
+  answers[0] = 4;
+  answers[1] = 4;
+  const limitedSocial = build(answers);
+  assert.equal(limitedSocial.categories[0].answered, 2);
+  assert.equal(limitedSocial.categories[0].score, null);
+  assert.equal(limitedSocial.overall, 0);
+});
