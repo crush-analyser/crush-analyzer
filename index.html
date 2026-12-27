@@ -36,11 +36,13 @@ function results(){let totals=groups.map(()=>({sum:0,n:0}));answers.forEach((a,i
 
 function premiumReportText(report){
  const lines=["CRUSH ANALYZER — PREMIUM REPORT",report.outlookTitle,report.outlook,"",
- "CATEGORY BREAKDOWN",...report.categories.map(c=>c.name+": "+(c.score===null?"Not enough answers":c.score+"% evidence pattern")),
- "","POSITIVE SIGNALS",...(report.positives.length?report.positives.map(x=>"- "+x.title+": "+x.detail):["No clear positive signals stood out from the answered questions."]),
- "","CAUTION SIGNS",...(report.cautions.length?report.cautions.map(x=>"- "+x.title+": "+x.detail):["No clear caution pattern stood out from the answered questions."]),
- "","MIXED SIGNALS",...(report.patterns.length?report.patterns.map(x=>"- "+x.title+": "+x.detail):["No strong category mismatch was detected."]),
- "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),"",report.disclaimer];
+ "OVERALL EVIDENCE INDICATOR",report.overall===null?"Withheld — more answers needed":report.overall+"/100",
+ "CATEGORY BREAKDOWN",...report.categories.map(c=>c.name+": "+(c.score===null?"Not enough answers":c.score+"% reported frequency")),
+ "","MOST ENCOURAGING OBSERVATIONS",...(report.topEncouraging.length?report.topEncouraging.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")"):["No clear encouraging pattern stood out."]),
+ "","AREAS TO WATCH",...(report.keyGaps.length?report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")"):["No clear low-frequency pattern stood out."]),
+ "","MIXED-SIGNAL ANALYSIS",...(report.patterns.length?report.patterns.map(x=>"- "+x.title+": "+x.detail):["No major mismatch between categories stood out."]),
+ "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),
+ "","SUGGESTED INVITATION",report.invitation,"",report.disclaimer];
  return lines.join("\n");
 }
 function escapePremiumText(value){
