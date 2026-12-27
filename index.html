@@ -112,8 +112,34 @@ function renderPremium(){
  show("premiumReport");
  $("premiumTitle").focus();
 }
+async function copyText(text){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
+ }catch(e){}
+ const field=document.createElement("textarea");
+ field.value=text;
+ field.setAttribute("readonly","");
+ field.style.position="fixed";
+ field.style.opacity="0";
+ field.style.pointerEvents="none";
+ document.body.append(field);
+ field.select();
+ field.setSelectionRange(0,field.value.length);
+ let copied=false;
+ try{copied=document.execCommand("copy")}catch(e){}
+ field.remove();
+ if(!copied)throw new Error("Clipboard copy is unavailable");
+ return true;
+}
+async function copyForButton(button,text){
+ const original=button.dataset.originalLabel||button.textContent;
+ button.dataset.originalLabel=original;
+ try{await copyText(text);button.textContent="Copied ✓"}
+ catch(e){button.textContent="Copy unavailable"}
+}
 $("premium").onclick=renderPremium;
 $("premiumBack").onclick=()=>{show("results");$("profile").focus()};
-$("premiumCopy").onclick=async()=>{try{await navigator.clipboard.writeText(window.premiumSummary);$("premiumCopy").textContent="Copied ✓"}catch(e){$("premiumCopy").textContent="Copy unavailable"}};
-$("restart").onclick=()=>{answers=Array(30).fill(undefined);index=0;show("intro");$("start").focus()};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(window.summary);$("copy").textContent="Copied ✓"}catch(e){$("copy").textContent="Copy unavailable"}};
+$("premiumCopy").onclick=()=>copyForButton($("premiumCopy"),window.premiumSummary);
+$("restart").onclick=()=>{answers=Array(30).fill(undefined);index=0;$("copy").textContent="Copy summary";$("premiumCopy").textContent="Copy Premium report";show("intro");$("start").focus()};
+$("copy").onclick=()=>copyForButton($("copy"),window.summary);
 </script></body></html>
