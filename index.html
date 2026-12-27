@@ -38,7 +38,7 @@ function premiumReportText(report){
  const lines=["CRUSH ANALYZER — PREMIUM REPORT",report.outlookTitle,report.outlook,"",
  "OVERALL EVIDENCE INDICATOR",report.overall===null?"Withheld — more answers needed":report.overall+"/100",
  "CATEGORY BREAKDOWN",...report.categories.map(c=>c.name+": "+(c.score===null?"Not enough answers":c.score+"% reported frequency")),
- "","A CLOSER LOOK AT YOUR ANSWERS",...(report.answerInsights.length?report.answerInsights.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+") — "+x.answerRead+" "+(x.type==="encouraging"?x.whyItMatters:x.context)+" Suggested approach: "+x.action):["There are not enough answered observations to highlight individual patterns."]),
+ "","A CLOSER LOOK AT YOUR ANSWERS",...(report.answerInsights.length?report.answerInsights.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+") — "+x.answerRead+" "+(x.type==="encouraging"?x.whyItMatters:x.alternativeExplanation)+" Suggested approach: "+x.action):["There are not enough answered observations to highlight individual patterns."]),
  "","AREAS TO WATCH",...(report.keyGaps.length?report.keyGaps.map(x=>"- "+x.category+": "+x.question+" ("+x.answer+")"):["No clear low-frequency pattern stood out."]),
  "","MIXED-SIGNAL ANALYSIS",...(report.patterns.length?report.patterns.map(x=>"- "+x.title+": "+x.detail):["No major mismatch between categories stood out."]),
  "","NEXT STEPS",...report.nextSteps.map((x,i)=>(i+1)+". "+x),
