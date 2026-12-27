@@ -41,6 +41,22 @@
  .premium-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.premium-nav a{justify-content:center;text-align:center;min-height:42px;padding:8px}
  .score{font-size:46px}
 }
+
+@media print{
+ body{background:#fff;color:#111;font-size:11pt}
+ .hero,footer,#intro,#quiz,#results,.premium-nav,#premiumReport>.actions{display:none!important}
+ main{max-width:none;margin:0;padding:0}
+ #premiumReport:not(.hidden){display:block!important;border:0;box-shadow:none;margin:0;padding:0}
+ #premiumTitle{font-size:25pt;color:#111}
+ #premiumIntro{color:#333}
+ .premium-section{break-inside:avoid;box-shadow:none;border:1px solid #ddd;margin:0 0 12px;padding:16px}
+ .premium-snapshot{background:#f7f7f7}
+ .premium-story{background:#fff;border-left:3px solid #555}
+ .premium-section h3{color:#111}
+ .premium-section p,.premium-section li,.premium-section .muted{color:#222}
+ .bar{border:1px solid #bbb;background:#eee}
+ .bar span{background:#666!important}
+}
 </style>
 </head>
 <body>
@@ -49,7 +65,7 @@
 <section class="card" id="intro"><div class="eyebrow">A thoughtful reality check</div><h2>Read the signals, not minds.</h2><p>Consistent effort and follow-through generally tell you more than likes, views or streaks. This tool helps you organize what you've noticed; it cannot determine another person's feelings.</p><p class="muted">Your answers stay in this browser session and aren't sent to a server. “Not sure” and skipped answers are excluded rather than treated as negative.</p></section>
 <section class="card hidden" id="quiz"><div class="eyebrow" id="category"></div><div class="muted" id="count" role="status" aria-live="polite"></div><div class="progress" id="progress" role="progressbar" aria-label="Assessment progress" aria-valuemin="1" aria-valuemax="30" aria-valuenow="1"><span id="fill"></span></div><h2 id="question" tabindex="-1" aria-live="polite"></h2><div class="answers" id="answers" role="radiogroup" aria-labelledby="question"></div><div class="actions"><button class="btn secondary" id="back">← Back</button><button class="btn" id="next">Continue →</button><button class="btn secondary" id="skip" type="button">Skip this question</button></div><p id="validation" class="muted" role="status" aria-live="polite" style="font-size:13px;min-height:20px"></p><p class="muted" style="font-size:12px">Choose the answer that best reflects the pattern, not one unusually good or bad moment.</p></section>
 <section class="card hidden" id="results"><div class="eyebrow">Your assessment</div><h2 id="profile" tabindex="-1"></h2><div class="score" id="score"></div><p class="muted" id="coverage"></p><div id="breakdown"></div><h3>What to do next</h3><p id="advice">The clearest way to reduce uncertainty is usually a small, respectful step toward real interaction — then notice whether effort is returned.</p><div class="actions"><button class="btn secondary" id="restart">Start over</button><button class="btn" id="copy">Copy summary</button><button class="btn" id="premium">View Premium report preview →</button></div><p class="muted" style="font-size:12px">This is a reported-behaviour frequency indicator, not a chance or probability. It is not a validated psychological instrument.</p></section>
-<section class="card hidden" id="premiumReport"><div class="eyebrow">Premium report · free preview</div><h2 id="premiumTitle" tabindex="-1"></h2><p id="premiumIntro" class="muted"></p><div id="premiumContent"></div><div class="actions"><button class="btn secondary" id="premiumBack">← Back to results</button><button class="btn" id="premiumCopy">Copy Premium report</button></div><p class="muted" style="font-size:12px">This is a free preview of the report format. No purchase or payment is involved.</p><p class="muted" style="font-size:13px">Have feedback about this report? <a href="mailto:anderorrabesh@gmail.com?subject=Crush%20Analyzer%20%E2%80%93%20Premium%20Report%20Feedback">Contact the developer</a>.</p></section>
+<section class="card hidden" id="premiumReport"><div class="eyebrow">Premium report · free preview</div><h2 id="premiumTitle" tabindex="-1"></h2><p id="premiumIntro" class="muted"></p><div id="premiumContent"></div><div class="actions"><button class="btn secondary" id="premiumBack">← Back to results</button><button class="btn secondary" id="premiumPrint">Print / save as PDF</button><button class="btn" id="premiumCopy">Copy Premium report</button></div><p class="muted" style="font-size:12px">This is a free preview of the report format. No purchase or payment is involved.</p><p class="muted" style="font-size:13px">Have feedback about this report? <a href="mailto:anderorrabesh@gmail.com?subject=Crush%20Analyzer%20%E2%80%93%20Premium%20Report%20Feedback">Contact the developer</a>.</p></section>
 </main><footer>Crush Analyzer · A thoughtful tool for messy human situations.<p>Have feedback or a question? <a href="mailto:anderorrabesh@gmail.com?subject=Crush%20Analyzer%20%E2%80%93%20Feedback">Contact the developer</a></p></footer>
 <script src="premium-engine.js"></script>
 <script>
@@ -147,7 +163,7 @@ async function copyForButton(button,text){
 }
 $("premium").onclick=renderPremium;
 $("premiumBack").onclick=()=>{show("results");$("profile").focus()};
-$("premiumCopy").onclick=()=>copyForButton($("premiumCopy"),window.premiumSummary);
+$("premiumCopy").onclick=()=>copyForButton($("premiumCopy"),window.premiumSummary);$("premiumPrint").onclick=()=>window.print();
 $("restart").onclick=()=>{answers=Array(30).fill(undefined);index=0;$("copy").textContent="Copy summary";$("premiumCopy").textContent="Copy Premium report";show("intro");$("start").focus()};
 $("copy").onclick=()=>copyForButton($("copy"),window.summary);
 </script></body></html>
