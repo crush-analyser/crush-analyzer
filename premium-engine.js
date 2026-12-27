@@ -83,7 +83,7 @@
       const scoreMeaning = score === null
         ? "Answer at least 3 questions in this category before interpreting its pattern."
         : score >= 65
-          ? "You selected often or sometimes for many of the behaviours in this category; this describes reported frequency, not romantic interest."
+          ? "You reported many of these behaviours as happening sometimes or often; this describes observed frequency, not romantic intent."
           : score >= 35
             ? "Your answers are mixed: some behaviours appear, while others are less consistent."
             : "You reported these behaviours less often. This is only meaningful if there were genuine opportunities for them to happen.";
