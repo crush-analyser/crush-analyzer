@@ -283,3 +283,33 @@ test("Premium can recognize engagement and effort without calling it romantic in
   assert.match(report.socialStyleReading.title, /engagement and practical effort/i);
   assert.match(report.socialStyleReading.detail, /cannot tell you whether the motive is romantic/i);
 });
+
+
+test("Premium report invariants hold across a broad set of answer combinations", () => {
+  // Deterministic pseudo-random coverage keeps this regression test reproducible.
+  let seed = 731942;
+  const next = () => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % 6;
+  };
+  for (let sample = 0; sample < 600; sample++) {
+    const answers = Array.from({ length: 30 }, next);
+    const report = build(answers);
+    const expectedAnswered = answers.filter(value => value < 4).length;
+    assert.equal(report.answered, expectedAnswered);
+    assert.equal(report.adequate, expectedAnswered >= 20 &&
+      [1, 2, 3, 4].every(gi => answers.slice(gi * 6, gi * 6 + 6).filter(value => value < 4).length >= 3));
+    assert.equal(report.overall === null, !report.adequate);
+    assert.ok(report.overall === null || (report.overall >= 0 && report.overall <= 100));
+    report.categories.forEach((category, gi) => {
+      const categoryAnswers = answers.slice(gi * 6, gi * 6 + 6);
+      assert.equal(category.answered, categoryAnswers.filter(value => value < 4).length);
+      assert.equal(category.skipped, categoryAnswers.filter(value => value >= 4).length);
+      assert.equal(category.score === null, category.answered < 3);
+      assert.ok(category.score === null || (category.score >= 0 && category.score <= 100));
+    });
+    assert.ok(report.answerInsights.every(item => item.value >= 2));
+    assert.ok(report.keyGaps.every(item => item.value <= 1));
+    assert.match(report.disclaimer, /cannot read minds/i);
+  }
+});
