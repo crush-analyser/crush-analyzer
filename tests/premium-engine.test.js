@@ -90,6 +90,7 @@ test("a category with fewer than three scored answers has no category interpreta
   answers[0] = 4;
   answers[1] = 4;
   answers[2] = 4;
+  answers[3] = 4;
   const report = build(answers);
   assert.equal(report.categories[0].score, null);
   assert.equal(report.categories[0].band, "unknown");
