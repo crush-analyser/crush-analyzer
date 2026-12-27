@@ -96,3 +96,21 @@ test("a category with fewer than three scored answers has no category interpreta
   assert.equal(report.categories[0].band, "unknown");
   assert.match(report.categories[0].guidance, /at least 3/i);
 });
+
+test("face-to-face outlook matches the free assessment profile criteria", () => {
+  const report = build(answersByCategory([1, 1, 2, 3, 2]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Face-to-face connection pattern");
+});
+
+test("digital-attention outlook requires enough social answers and limited in-person activity", () => {
+  const report = build(answersByCategory([3, 2, 1, 1, 2]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Digital attention pattern");
+});
+
+test("cautious outlook is used when no more specific profile applies", () => {
+  const report = build(answersByCategory([2, 1, 1, 1, 2]));
+  assert.equal(report.adequate, true);
+  assert.equal(report.outlookTitle, "Cautious connection pattern");
+});
