@@ -75,18 +75,20 @@
           questionIndex: q.i
         });
       });
-      const score = scorePct(sum, answered);
+      const rawScore = scorePct(sum, answered);
+      // Show category-level interpretation only after at least half the category is answered.
+      const score = answered >= 3 ? rawScore : null;
       const band = score === null ? "unknown" : score >= 65 ? "frequent" : score >= 35 ? "mixed" : "less-frequent";
-      const guidance = score === null ? "There is not enough information in this category yet. Missing opportunity is not a negative signal." :
+      const guidance = score === null ? "At least 3 of the 6 questions are needed for a useful category-level reading. Missing opportunity is not a negative signal." :
         categoryGuidance[gi][score >= 65 ? "high" : score >= 35 ? "mid" : "low"];
-      return { name: g[0], weight: g[1], score, answered, skipped, items, band, guidance, focus: categoryGuidance[gi].focus };
+      return { name: g[0], weight: g[1], score, rawScore, answered, skipped, items, band, guidance, focus: categoryGuidance[gi].focus };
     });
 
     const answered = categories.reduce((n, c) => n + c.answered, 0);
     const coreCoverage = [1, 2, 3, 4].map(i => ({ name: categories[i].name, answered: categories[i].answered, required: 3 }));
     const adequate = answered >= 20 && coreCoverage.every(c => c.answered >= c.required);
-    const allWeight = categories.reduce((n, c) => n + (c.score === null ? 0 : c.weight), 0);
-    const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.score === null ? 0 : c.score * c.weight), 0) / allWeight) : null;
+    const allWeight = categories.reduce((n, c) => n + (c.rawScore === null ? 0 : c.weight), 0);
+    const overall = allWeight ? Math.round(categories.reduce((n, c) => n + (c.rawScore === null ? 0 : c.rawScore * c.weight), 0) / allWeight) : null;
     // Compare categories only when at least half their questions were answered.
     const ranked = categories.filter(c => c.score !== null && c.answered >= 3).slice().sort((a, b) => b.score - a.score);
     const strongestCategory = ranked[0] || null;
