@@ -52,6 +52,12 @@ test("assessment view changes move keyboard focus to the new content", () => {
 });
 
 
+test("keyboard focus follows the question when moving forward, back or skipping", () => {
+  assert.match(html, /\$\("next"\)\.textContent=index===29\?"See my results →":"Continue →";\$\("question"\)\.focus\(\)/);
+  assert.match(html, /\$\("back"\)\.onclick=\(\)=>\{if\(index>0\)\{index--;render\(\)\}\}/);
+  assert.match(html, /\$\("skip"\)\.onclick=\(\)=>\{answers\[index\]=5;if\(index<29\)\{index\+\+;render\(\)\}else results\(\)\}/);
+});
+
 test("copy buttons support a fallback when the Clipboard API is unavailable", () => {
   assert.match(html, /async function copyText\(text\)/);
   assert.match(html, /navigator\.clipboard&&window\.isSecureContext/);
