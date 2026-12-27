@@ -68,7 +68,7 @@ function renderPremium(){
  blocks+=section("A practical next step",'<ol>'+report.nextSteps.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ol><p><b>A low-pressure way to say it</b></p><blockquote>'+escapePremiumText(report.invitation)+'</blockquote><p class="muted">Only use an invitation if it feels appropriate and safe in your situation. A no, no response, or lack of follow-through should be respected without repeated pressure.</p>');
  blocks+=section("How to interpret this report",'<ul>'+report.interpretationRules.map(x=>'<li>'+escapePremiumText(x)+'</li>').join("")+'</ul><p class="muted">'+escapePremiumText(report.disclaimer)+'</p>');
  $("premiumContent").innerHTML=blocks;
- window.premiumSummary=premiumReportText(report)
+ window.premiumSummary=premiumReportText(report);
  show("premiumReport");
 }
 $("premium").onclick=renderPremium;
